@@ -43,6 +43,7 @@
     "astro": "^7.2.9",
     "cookie": "2.0.1",
     "medium-zoom": "^1.1.0",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4.3.3",
     "vue": "^3.5.42"
   },
