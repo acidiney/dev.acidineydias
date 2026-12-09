@@ -64,9 +64,9 @@ test('translated articles link to each other and declare alternates', async ({ p
   await expect(page.locator('footer.site-footer a[hreflang="en"]')).toHaveAttribute('href', englishArticle);
 });
 
-test('an article without a translation switches language to the other index', async ({ page }) => {
+test('the footer language switch opens the translated article', async ({ page }) => {
   await page.goto(portugueseArticle);
-  await expect(page.locator('footer.site-footer a[hreflang="en"]')).toHaveAttribute('href', '/en/');
+  await expect(page.locator('footer.site-footer a[hreflang="en"]')).toHaveAttribute('href', '/en/my-first-time-angola-capital-market/');
 });
 
 test('the desktop table of contents sits beside the article and follows reading', async ({ page }, testInfo) => {

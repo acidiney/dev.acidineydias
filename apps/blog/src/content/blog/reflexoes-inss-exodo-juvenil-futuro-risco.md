@@ -13,6 +13,7 @@ featuredimgWidth: 1408
 featuredimgHeight: 768
 summary: "Nos últimos anos, Angola tem assistido a uma saída crescente de jovens em idade ativa. O INSS enfrenta desafios de arrecadação e investimentos pouco rentáveis. Um artigo para refletirmos sobre um assunto pouco discutido."
 legacyPath: /2025/09/18/reflexoes-inss-exodo-juvenil-futuro-risco/
+translation: inss-young-people-leaving-future-at-risk
 ---
 
 Opa, boas?

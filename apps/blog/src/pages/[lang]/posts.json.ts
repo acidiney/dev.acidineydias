@@ -14,7 +14,7 @@ export const GET: APIRoute = async ({ params, site }) => {
   const feed = createPostFeed(
     lang,
     posts.map((post) => {
-      const image = blogImage(post.id, post.data.featuredimg, post.data.featuredimgWidth, post.data.featuredimgHeight);
+      const image = blogImage(post.id, post.data.featuredimg, post.data.featuredimgWidth, post.data.featuredimgHeight, post.data.translation);
       return {
         title: post.data.title,
         summary: post.data.summary,

@@ -14,6 +14,7 @@ featuredimgWidth: 3360
 featuredimgHeight: 2100
 summary: Break-changes no projecto lookup-ao
 legacyPath: /2020/05/17/lookup-nao-exite-mais/
+translation: lookup-no-longer-exists
 
 ---
 > Opa, boas?
@@ -48,15 +49,17 @@ Esse foi um breve resumo da existência do projecto, para situar todos.
 
   As rotas são as mesmas, então se fizer um [https://buscador.ao/nif/:seu-nif](https://buscador.ao "https://buscador.ao") o resultado será:
 
-      {
-        "data": {
-          "_id": "5ec1bda72fe00d14dc81dc0a",
-          "nif": "seu-nif",
-          "name": "Acidiney Alvaro  Carvalho Soares Dias",
-          "__v": 0
-        },
-        "source": "Buscador"
-      }
+  ```json
+  {
+    "data": {
+      "_id": "5ec1bda72fe00d14dc81dc0a",
+      "nif": "seu-nif",
+      "name": "Acidiney Alvaro  Carvalho Soares Dias",
+      "__v": 0
+    },
+    "source": "Buscador"
+  }
+  ```
 
   E sim, tem alguns campos a mais, talvez remova num futuro... mas pessoalmente, não vi nada de errado em manter eles aí, então yh.
 * A outra mudança é quanto o _hosting_ , antes ele estava junto do meu meu portfolio na [namecheap](https://namecheap.com/) porém como literalmente não estou mais usando ele, quis procurar por outra alternativa, inicialmente até procurei espaço no [heroku](https://heroku.com/) mas só quem já tentou ligar um domínio comprado no [SEPE](https://sepe.gov.ao/) ao [heroku](https://heroku.com/) sabe as dores, basicamente para você que não sabe o [SEPE](https://sepe.gov.ao/) só te permite mexer nos _nameservers_ do domínio e o [heroku](https://heroku.com/) quer que você altere diretamente as configurações de _DNS_ porque o [heroku](https://heroku.com/) usa [DNSSEC](https://pt.wikipedia.org/wiki/DNSSEC), epah é isso que dá comprar domínio em sítios duvidosos. Eu até tentei usar um _addon_ lá no [heroku](https://heroku.com/) chamado [PointDNS](https://elements.heroku.com/addons/pointdns) que dava _nameservers_... mas como deves ter imaginado, não funcionou muito bem..

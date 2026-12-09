@@ -16,6 +16,7 @@ summary: É bom prestar atenção que podemos dois tipos de usuários no nosso s
   simplesmente usa porque não pode mudar ( quanto a isso podem ser vários motivos
   ).
 legacyPath: /2020/06/27/pare-de-limitar-o-frontend/
+translation: stop-limiting-the-frontend
 
 ---
 > Opa boas?

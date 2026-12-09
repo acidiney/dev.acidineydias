@@ -14,9 +14,8 @@ featuredimgWidth: 1536
 featuredimgHeight: 1024
 language: en
 legacyPath: /2025/12/28/i-will-never-be-25-years-old-again/
+translation: nunca-mais-terei-25-anos-de-idade
 ---
-
-> Você pode encontrar a versão original em Português [aqui](/blog/nunca-mais-terei-25-anos-de-idade/).
 
 The year was 2019. After a long day of work, my colleague and I were talking on our way home. At that time, our journey took around 1h30min on days when, of course, traffic was good. Which, by the way, was not the case that day.
 

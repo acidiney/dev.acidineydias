@@ -17,6 +17,15 @@ const expectedLegacy = new Map([
   ['refazendo-meu-portfolio-parte-1.md', '/2020/05/15/refazendo-meu-portfolio-parte-1/'],
   ['reflexoes-inss-exodo-juvenil-futuro-risco.md', '/2025/09/18/reflexoes-inss-exodo-juvenil-futuro-risco/'],
   ['um-pouco-sobre-offline-first-e-granularidade.md', '/2020/09/26/um-pouco-sobre-offline-first-e-granularidade/'],
+  ['my-first-time-angola-capital-market.md', '/2026/08/29/my-first-time-angola-capital-market/'],
+  ['lookup-no-longer-exists.md', '/2020/05/17/lookup-no-longer-exists/'],
+  ['what-is-order-flow.md', '/2026/10/01/what-is-order-flow/'],
+  ['stop-limiting-the-frontend.md', '/2020/06/27/stop-limiting-the-frontend/'],
+  ['rebuilding-my-portfolio-part-1.md', '/2020/05/15/rebuilding-my-portfolio-part-1/'],
+  ['inss-young-people-leaving-future-at-risk.md', '/2025/09/18/inss-young-people-leaving-future-at-risk/'],
+  ['a-bit-about-offline-first-and-granularity.md', '/2020/09/26/a-bit-about-offline-first-and-granularity/'],
+  ['refazendo-o-portfolio-outra-vez.md', '/2026/12/09/refazendo-o-portfolio-outra-vez/'],
+  ['rebuilding-my-portfolio-once-again.md', '/2026/12/09/rebuilding-my-portfolio-once-again/'],
 ]);
 
 describe('content migration', () => {
@@ -48,6 +57,18 @@ describe('content migration', () => {
     const translationOf = (file: string) => readFileSync(join(blogDir, file), 'utf8').match(/^translation: (.+)$/m)?.[1];
     expect(translationOf('i-will-never-be-25-years-old-again.md')).toBe('nunca-mais-terei-25-anos-de-idade');
     expect(translationOf('nunca-mais-terei-25-anos-de-idade.md')).toBe('i-will-never-be-25-years-old-again');
+  });
+
+  it('gives every Portuguese article an English translation that links back', () => {
+    const frontmatterOf = (file: string) => readFileSync(join(blogDir, file), 'utf8').match(/^---\n([\s\S]+?)\n---\n/)![1];
+    const languageOf = (file: string) => frontmatterOf(file).match(/^language: (pt|en)$/m)?.[1] ?? 'pt';
+    const translationOf = (file: string) => frontmatterOf(file).match(/^translation: (.+)$/m)?.[1];
+    for (const file of posts.filter((name) => languageOf(name) === 'pt')) {
+      const translation = translationOf(file);
+      expect(translation, file).toBeDefined();
+      expect(languageOf(`${translation}.md`)).toBe('en');
+      expect(translationOf(`${translation}.md`)).toBe(file.replace(/\.md$/, ''));
+    }
   });
 
   it('keeps the poem layout free of blog integrations', () => {

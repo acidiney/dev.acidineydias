@@ -1,7 +1,7 @@
 ---
 tags:
 - programação
-- javascript
+- Javascript
 - indexeddb
 title: Um pouco sobre offline first e granularidade!
 date: 2020-09-26T23:00:00.000+00:00
@@ -15,6 +15,7 @@ summary: "Hoje escrevo sobre um assunto que fiz uma POC, para perceber como pode
   em saber mais sobre, podemos trocar umas ideias na secção dos comentários abaixo
   \U0001F609."
 legacyPath: /2020/09/26/um-pouco-sobre-offline-first-e-granularidade/
+translation: a-bit-about-offline-first-and-granularity
 
 ---
 > Opa boas?
@@ -47,7 +48,7 @@ Porquê eu acho isso? simples, permissões, infelizmente não há muita coisa a 
 
 ( Para quem procura como fazer offline first mobile, infelizmente não consigo ajudar porque ainda não é o meu interesse ).
 
-# O que usei na PoC
+## O que usei na PoC
 
 Bem sempre que eu faço algo eu coloco no máximo três coisas para eu revisar ou aprender, principalmente nestes side-projects (projectos de estudos) , desta vez usei:
 
@@ -56,7 +57,7 @@ Bem sempre que eu faço algo eu coloco no máximo três coisas para eu revisar o
 * Proxy ( Fiz um vídeo bem legal sobre no meu \[[YT](https://www.youtube.com/watch?v=Oh8dX3eza-U)\] )
 * EXPRESS com SQLITE ( backend )
 
-# Svelte
+## Svelte
 
 É um framework front end, como o Vue / React / Angular.... O grande diferencial dele é que ele não usa essas coisas de Virtual DOM, e outros… E usa as tecnologias nativas da web para fazer acontecer.
 
@@ -64,7 +65,7 @@ Na verdade eu acompanhei o lançamento no ano passado, e tinha lido alguma coisa
 
 Decidi então ressuscitar nesse micro projeto e eu acho que ficou muito legal ^^
 
-# IndexedDB
+## IndexedDB
 
 Então, para o browser eu poderia usar o LocalStorage Para armazenar os dados e talvez fosse mais tranquilo… Porém como o objectivo era ser uma PoC que usaria uma quantidade absurda de dados em um cenário real, por isso preferi ir de IndexedDB, se assemelhar a um ambiente parecido com o de produção e para aprender mais sobre como funciona... e vou te falar uma coisa... QUE NEGÓCIO RUIM 😫😫.
 
@@ -79,13 +80,13 @@ IndexedDB, é muita confusa e ainda temos o problema de cada navegador implement
 ```
 Algo muito fixe no IndexedDB pelo menos no do Chromium é que ele é bem otimizado e bem inteligente quanto a fazer inserts e tal... deixou com certeza o meu trabalho mais simples.
 
-## Proxy
+### Proxy
 
 O vídeo no YT explica melhor o que é... mas por agora entenda que uma proxy é basicamente um estrada essa estrada pode te levar por vários caminhos até você chegar ao seu destino final.
 
 _(🥱 Estou orgulhoso dessa definição OMG 😱😱😱😱😱)_
 
-### Onde eu usei
+#### Onde eu usei
 
 Eu usei como switch entre chamar os métodos que fazem a comunicação com o server e os métodos que fazem a comunicação com a DB Local.
 ```js
@@ -123,7 +124,7 @@ Quanto ao Express e o Sqlite não tem muito a dizer, é só para o backend mesmo
 
 Uma vez que vocês já sabem qual é o segredo da minha PoC que foi o uso da `proxy` praticamente, fica mais simples explicar as funcionalidades. Para essa PoC fiz uma simples TODO APP.
 
-## Recuperando dados
+### Recuperando dados
 
 Basicamente quando eu estou conectado a Internet eu atualizo a minha BD local com as novas informações sempre:
 
@@ -218,7 +219,7 @@ Eu tinha de início usado aquele helper que o svelte tem para as chamadas, no te
 
 _\[ O problema que ele não estava a resolver é quando eu precisava de sincronizar e atualizar a lista.... \]_
 
-## Modificando os dados
+### Modificando os dados
 
 Bem, uma vez que eu já tenho os dados listados de boa e já tenho a minha BD atualizada chegou a hora de modificar esses dados... Até aqui tranquilo... foi um método no online, outro no offline e o um update no meu `database.mjs`.
 ```js
@@ -327,7 +328,7 @@ Por algum motivo muito estranho no dexie quando fazes queries e aplicas um boole
 ```
 A API (interface de uso) do Svelte bebe muito da do Vuejs e do React então foi bem de boa ver as coisas e aplicar.
 
-## Criar um novo todo
+### Criar um novo todo
 
 O dilema aqui era saber como eu sei que esse dado é novo? Tipo, o diff me ajuda a saber que ele foi modificado e o backend espera ele para fazer um update, mas se foi criado um novo como ele vai saber?
 
@@ -410,7 +411,7 @@ Pensei em validar mais depois fiquei com preguiça kkkk, desculpa.
 
 \[ Joãozinho \]: Preguiçoso 😑!
 
-## Eliminando informação.
+### Eliminando informação.
 
 Bem, aqui temos uma armadilha... ou talvez não... não sei kkkk são 4h, e ainda não dormi.
 
@@ -499,7 +500,7 @@ Com isso fechei os métodos básicos...
 
 O ponto foi agora adicionar o mecanismo que sincroniza automaticamente quando o usuário está offline e muda para online por algum motivo…
 
-## Sync
+### Sync
 
 Bem, para isso um event listener chamado online, ele observa a mudança de estado da rede do computador do cliente, e ele só é chamado quando o cliente, volta a estar conectado a internet.
 ```js
@@ -591,7 +592,7 @@ E é isso,
 
 Um breve resumo de como foi fazer a PoC... Espero que tenham gostado e tenham aprendido alguma coisa comigo ^-^.
 
-## Links úteis
+### Links úteis
 
 * [Link do projecto no Github](https://github.com/acidiney/DATABASE-GRANULARITY)
 * [Dexie](https://github.com/acidiney/acidiney.github.io/blob/master/content/dexie.org)

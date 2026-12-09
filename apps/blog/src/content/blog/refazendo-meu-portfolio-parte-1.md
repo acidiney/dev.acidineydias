@@ -15,6 +15,7 @@ featuredimgWidth: 1919
 featuredimgHeight: 898
 summary: Passo a passo de como foi refazer o portfolio
 legacyPath: /2020/05/15/refazendo-meu-portfolio-parte-1/
+translation: rebuilding-my-portfolio-part-1
 legacyIdentifier: v-1f7a93f4
 
 ---
@@ -38,31 +39,33 @@ Depois de algumas horas de investigação acabei por usar o [front-matter](https
 
 Feito isso a minha configuração ficou assim:
 
-    const Mode = require('frontmatter-markdown-loader/mode')
-    const MarkdownIt = require('markdown-it')
-    const mip = require('markdown-it-prism')
-    const md = new MarkdownIt({
-        html: true,
-        typographer: true
-    })
-    md.use(mip)
-    // dentro module.exports
-    extend (config, ctx) {
-        config.module.rules.push({
-            test: /\.md$/,
-            include: path.resolve(__dirname, 'content'),
-            loader: 'frontmatter-markdown-loader',
-            options: {
-                mode: [Mode.VUE_COMPONENT, Mode.META],
-                vue: {
-                    root: 'dynamicMarkdown'
-                },
-                markdown (body) {
-                    return md.render(body)
-                }
+```js
+const Mode = require('frontmatter-markdown-loader/mode')
+const MarkdownIt = require('markdown-it')
+const mip = require('markdown-it-prism')
+const md = new MarkdownIt({
+    html: true,
+    typographer: true
+})
+md.use(mip)
+// dentro module.exports
+extend (config, ctx) {
+    config.module.rules.push({
+        test: /\.md$/,
+        include: path.resolve(__dirname, 'content'),
+        loader: 'frontmatter-markdown-loader',
+        options: {
+            mode: [Mode.VUE_COMPONENT, Mode.META],
+            vue: {
+                root: 'dynamicMarkdown'
+            },
+            markdown (body) {
+                return md.render(body)
             }
         }
     }
+}
+```
 
 Algo curioso é que durante o processo todo o meu `mode` do nuxt estava como `universal` e isso me gerava erros de execução quando tentava abrir um markdown de testes, alterando-o para `spa` a situação ficou resolvida.
 
@@ -70,33 +73,36 @@ Algo curioso é que durante o processo todo o meu `mode` do nuxt estava como `un
 
 Algo que estava a me incomodar era não ter uma descrição na lista de post's na home page, eu até consegia por intermedio de uma gambiarra pegar a `data` o `titulo`e as `categorias`( Aqui no teu ouvido... era uma GAMBIARRA daquelas 😂😂😂😂). Como era: basicamente o nome dos meus markdowns consistem na `data` e o `title` como o desse por exemplo: `2020-05-16-refazendo-meu-portfolio`, assim com algumas regras e com alguns `slices` daqui e dali eu consigo ter a data e o titulo. Então para adicionar as categorias teria que fazer algo do género `2020-05-16-refazendo-meu-portfolio.javascript,nuxt,pwa,ssg` e depois um `split` daqui e uns `slices` dali e pronto eu tinha as categorias 😂✌ (Avisei). O problema logo surge quando queremos exibir alguma descrição básica, eu fiz tudo isso para não ter que abrir os markdowns na primeira página. depois de alguns esforços fracassados decidi seguir abrindo-os mesmo. Porém só dos que estiverem a ser vistos no momento, fiz isso usando o interception api do HTML, para facilitar usei essa lib [Vue Observe Visibility](https://github.com/Akryum/vue-observe-visibility) e depois de algumas pesquisas descobri que poderia passar atributos nos markdowns usando o próprio front-matter, ficando desta forma em todos os markdowns.
 
-    ---
-    date: 2020-05-16
-    title: Re-build meu portfolio
-    image: 2020-16-05-rebuild-portfolio.jpg
-    categories: Javascript, Nuxtjs, PWA, SSG, Markdown, JAMStack
-    description: Passo a passo de como foi refazer o porfolio
-    ---
+```yaml
+---
+date: 2020-05-16
+title: Re-build meu portfolio
+image: 2020-16-05-rebuild-portfolio.jpg
+categories: Javascript, Nuxtjs, PWA, SSG, Markdown, JAMStack
+description: Passo a passo de como foi refazer o porfolio
+---
+```
 
 Isso me abriu as portas para customizar uma capa nos posts como no caso desse aqui. E no meu componente foi basicamente fazer isso, quando um post estiver visível para o usuário:
 
-    async loadFrontMatterDescription (visibility, entry, link) {
-        let post = await import(`~/content/${link}.md`)
-        this.articles = this.articles.map(article => {
-        if (article.link === link) {
-           return {
-        	...article,
-            description: post.attributes.description,
-            categories: post.attributes.categories.split(',')
-            }
+```js
+async loadFrontMatterDescription (visibility, entry, link) {
+    let post = await import(`~/content/${link}.md`)
+    this.articles = this.articles.map(article => {
+    if (article.link === link) {
+       return {
+    	...article,
+        description: post.attributes.description,
+        categories: post.attributes.categories.split(',')
         }
-        return {
-         ...article
-        }
-     })
+    }
+    return {
+     ...article
+    }
+ })
+```
 
 E _voila_ eu tenho as minhas `description` só para os posts que estiverem visíveis.
 
-[![Post With Description](https://camo.githubusercontent.com/ef0ca85770f6d8f2bcf8a97f70de7cef889fa8182022c2b01e5d5e1d31ff7788/68747470733a2f2f7265732e636c6f7564696e6172792e636f6d2f64736673666364796f2f696d6167652f75706c6f61642f76313539333837343733392f41636964696e6579446961732e6d652f323032302d31362d30352d72656275696c642d706f7274666f6c696f2f323032302d30352d31362d72656275696c642d6d65752d706f7274666f6c696f5f6d32356471772e706e67)](https://camo.githubusercontent.com/ef0ca85770f6d8f2bcf8a97f70de7cef889fa8182022c2b01e5d5e1d31ff7788/68747470733a2f2f7265732e636c6f7564696e6172792e636f6d2f64736673666364796f2f696d6167652f75706c6f61642f76313539333837343733392f41636964696e6579446961732e6d652f323032302d31362d30352d72656275696c642d706f7274666f6c696f2f323032302d30352d31362d72656275696c642d6d65752d706f7274666f6c696f5f6d32356471772e706e67)
 
 Obrigado por ler, Com base nos feedbacks que obter nesse post posso criar uma segunda parte, citando outros situações que tive.

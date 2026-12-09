@@ -19,7 +19,7 @@ const { post, headings, nextPost, translation } = Astro.props;
 const lang = post.data.language;
 const translate = t(lang);
 const path = blogPath(post);
-const image = blogImage(post.id, post.data.featuredimg, post.data.featuredimgWidth, post.data.featuredimgHeight);
+const image = blogImage(post.id, post.data.featuredimg, post.data.featuredimgWidth, post.data.featuredimgHeight, post.data.translation);
 const readingMinutes = readingTimeMinutes(post.body ?? '');
 const alternates = { [lang]: path, ...(translation && { [other(lang)]: blogPath(translation) }) };
 

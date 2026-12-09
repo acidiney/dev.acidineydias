@@ -14,6 +14,7 @@ featuredimg: "/assets/img/orderflow/tauview-orderflow.png"
 featuredimgWidth: 3568
 featuredimgHeight: 2112
 legacyPath: /2026/10/01/o-que-e-order-flow/
+translation: what-is-order-flow
 ---
 
 Quando acompanhamos uma ação, normalmente olhamos para o preço, para a variação do dia e para o volume negociado.

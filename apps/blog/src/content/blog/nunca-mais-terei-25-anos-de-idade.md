@@ -13,9 +13,8 @@ featuredimg: "/assets/img/nunca-mais-terei-25-anos-de-idade.png"
 featuredimgWidth: 1536
 featuredimgHeight: 1024
 legacyPath: /2025/12/28/nunca-mais-terei-25-anos-de-idade/
+translation: i-will-never-be-25-years-old-again
 ---
-
-> You can find the english version [here](/blog/i-will-never-be-25-years-old-again/).
 
 O ano era 2019. Depois de um longo dia de trabalho, eu e o meu colega conversávamos a caminho de casa. Naquela altura, o nosso trajeto demorava algo em torno de 1h30min nos dias em que, claro, o trânsito estava bom. O que, por acaso, não foi aquele dia.
 

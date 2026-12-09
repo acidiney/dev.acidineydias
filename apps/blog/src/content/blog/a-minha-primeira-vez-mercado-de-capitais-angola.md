@@ -13,6 +13,7 @@ featuredimg: "/assets/img/a-minha-primeira-vez-no-mercado-de-capitais-angolano.p
 featuredimgWidth: 1672
 featuredimgHeight: 941
 legacyPath: /2026/08/29/a-minha-primeira-vez/
+translation: my-first-time-angola-capital-market
 ---
 
 Hey

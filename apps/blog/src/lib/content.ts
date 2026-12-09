@@ -32,20 +32,22 @@ export const blogImageDimensions: Record<string, readonly [number, number]> = {
   'refazendo-meu-portfolio-parte-1': [1200, 561],
   'reflexoes-inss-exodo-juvenil-futuro-risco': [1200, 654],
   'um-pouco-sobre-offline-first-e-granularidade': [1200, 765],
+  'refazendo-o-portfolio-outra-vez': [1200, 750],
 };
 export interface BlogImageVariant { src: string; width: number; }
 export interface BlogImageSource { src: string; width: number; height: number; srcset?: string; variants?: BlogImageVariant[]; }
-export function blogImage(id: string, source: string, width: number, height: number): BlogImageSource {
-  const optimized = blogImageDimensions[id];
-  if (!optimized) return { src: source, width, height };
+export function blogImage(id: string, source: string, width: number, height: number, translation?: string): BlogImageSource {
+  const imageId = [id, translation].find((candidate) => candidate && blogImageDimensions[candidate]);
+  if (!imageId) return { src: source, width, height };
+  const optimized = blogImageDimensions[imageId];
   const variants = [
-    { src: `/assets/img/optimized/${id}-320.jpg`, width: 320 },
-    { src: `/assets/img/optimized/${id}-640.jpg`, width: 640 },
-    { src: `/assets/img/optimized/${id}-800.jpg`, width: 800 },
-    { src: `/assets/img/optimized/${id}.jpg`, width: 1200 },
+    { src: `/assets/img/optimized/${imageId}-320.jpg`, width: 320 },
+    { src: `/assets/img/optimized/${imageId}-640.jpg`, width: 640 },
+    { src: `/assets/img/optimized/${imageId}-800.jpg`, width: 800 },
+    { src: `/assets/img/optimized/${imageId}.jpg`, width: 1200 },
   ];
   return {
-    src: `/assets/img/optimized/${id}.jpg`,
+    src: `/assets/img/optimized/${imageId}.jpg`,
     width: optimized[0],
     height: optimized[1],
     srcset: variants.map((variant) => `${variant.src} ${variant.width}w`).join(', '),
