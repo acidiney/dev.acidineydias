@@ -7,6 +7,7 @@ export const editorialSchema = z.object({
   summary: z.string(),
   tags: z.array(z.string()).default([]),
   language: z.enum(['pt', 'en']).default('pt'),
+  translation: z.string().optional(),
 });
 
 export const blogSchema = editorialSchema.extend({

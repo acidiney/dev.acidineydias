@@ -1,0 +1,301 @@
+---
+import SectionPage from '../../layouts/SectionPage.astro';
+import { langs, t, type Lang } from '../../i18n/ui';
+import { social } from '../../data/profile';
+import { featuredTools, toolGroups } from '../../data/tools';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const translate = t(lang);
+const github = social.find((link) => link.label === 'GitHub')!;
+const toolCount = (group: (typeof toolGroups)[number]) =>
+  group.categories.reduce((total, category) => total + category.tools.length, 0);
+---
+
+<SectionPage
+  lang={lang}
+  title={translate('stack.metaTitle')}
+  description={translate('stack.description')}
+  path="stack/"
+  backHref={`/${lang}/`}
+  crumbs={[{ label: translate('stack.title') }]}
+>
+  <Fragment slot="aside">
+    <div class="thumb" aria-hidden="true" style="view-transition-name: stack">
+      {featuredTools.map((tool) => (
+        <svg class="thumb-logo" width="20" height="20" style={`--brand-on-light: ${tool.brandOnLight}; --brand-on-dark: ${tool.brandOnDark}`}><use href={`/icons/tools.svg#${tool.icon}`} /></svg>
+      ))}
+    </div>
+    <h1 class="title"><span class="mono hint" aria-hidden="true">[S]</span> {translate('stack.title')}</h1>
+    <p>{translate('stack.description')}</p>
+  </Fragment>
+
+  <nav class="groups" aria-label={translate('stack.groups')}>
+    {toolGroups.map((group) => (
+      <a href={`#${group.id}`}>
+        {translate(group.key)}
+        <span class="count mono">{toolCount(group)}</span>
+      </a>
+    ))}
+    <span class="indicator" aria-hidden="true"></span>
+  </nav>
+
+  {toolGroups.map((group) => (
+    <section id={group.id} class="group" aria-labelledby={`h-${group.id}`}>
+      <h2 id={`h-${group.id}`} class="sr">{translate(group.key)}</h2>
+      {group.categories.map((category) => (
+        <section class="category">
+          <h3 class="category-name">{translate(category.key)}</h3>
+          <ul class="tools">
+            {category.tools.map((tool) => (
+              <li>
+                <a href={tool.url} class="tool" style={`--brand-on-light: ${tool.brandOnLight}; --brand-on-dark: ${tool.brandOnDark}`}>
+                  {tool.icon ? (
+                    <svg class="logo" width="18" height="18" aria-hidden="true"><use href={`/icons/tools.svg#${tool.icon}`} /></svg>
+                  ) : (
+                    <span class="monogram mono" aria-hidden="true">{tool.monogram}</span>
+                  )}
+                  <span class="text">
+                    <span class="name">
+                      {tool.name}
+                      <span class="arrow" aria-hidden="true">↗</span>
+                      <span class="sr">{translate('external')}</span>
+                    </span>
+                    <span class="description">{tool.description[lang]}</span>
+                    {tool.usedIn && <span class="micro detail">{tool.usedIn.join(' · ')}</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </section>
+  ))}
+
+  <p class="older">
+    <a href={github.href}>
+      {translate('stack.older')}
+      <span class="micro">github.com/acidiney</span>
+      <span class="arrow" aria-hidden="true">↗</span>
+      <span class="sr">{translate('external')}</span>
+    </a>
+  </p>
+</SectionPage>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('.groups');
+  const indicator = nav?.querySelector<HTMLElement>('.indicator');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.groups a')];
+  const sections = links.map((link) => document.getElementById(link.hash.slice(1))).filter((section): section is HTMLElement => Boolean(section));
+  let pinned = false;
+  let releaseOnScroll = false;
+
+  const activate = (id: string) => {
+    const active = links.find((link) => link.hash === `#${id}`);
+    if (!nav || !indicator || !active) return;
+    links.forEach((link) => (link === active ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current')));
+    indicator.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop + active.offsetHeight - 2}px) scaleX(${active.offsetWidth})`;
+  };
+
+  const currentSection = () => {
+    const navBottom = nav?.getBoundingClientRect().bottom ?? 0;
+    const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    if (atEnd) return sections[sections.length - 1];
+    return sections.filter((section) => section.getBoundingClientRect().top <= navBottom + 1).pop() ?? sections[0];
+  };
+
+  const sync = () => {
+    if (pinned) return;
+    const section = currentSection();
+    if (section) activate(section.id);
+  };
+
+  let frame = 0;
+  const schedule = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(sync);
+  };
+
+  const release = () => {
+    if (!releaseOnScroll) return;
+    pinned = false;
+    releaseOnScroll = false;
+  };
+
+  links.forEach((link) => link.addEventListener('click', () => {
+    pinned = true;
+    releaseOnScroll = false;
+    activate(link.hash.slice(1));
+    setTimeout(() => (releaseOnScroll = true), 1200);
+  }));
+  window.addEventListener('scrollend', () => (releaseOnScroll = true));
+  window.addEventListener('wheel', release, { passive: true });
+  window.addEventListener('touchmove', release, { passive: true });
+  window.addEventListener('keydown', release);
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+
+  sync();
+  requestAnimationFrame(() => nav?.classList.add('is-ready'));
+</script>
+
+<style>
+  .thumb {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    place-items: center;
+    width: 6rem;
+    height: 6rem;
+    margin-bottom: var(--s-lg);
+    padding: 0.75rem;
+    border-radius: var(--r-lg);
+    background: var(--tile);
+    border: 1px solid var(--line);
+  }
+  .thumb-logo {
+    --brand: var(--brand-on-light);
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--brand);
+    fill: currentColor;
+  }
+  :global([data-theme='dark']) .thumb-logo { --brand: var(--brand-on-dark); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .thumb-logo { --brand: var(--brand-on-dark); }
+  }
+  .title { margin-bottom: var(--s-md); font-size: var(--fs-body); font-weight: 400; color: var(--fg); }
+  .hint { color: var(--muted); }
+
+  .groups {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-lg);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .groups a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-sm);
+    min-height: 44px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  .groups a:hover,
+  .groups a[aria-current='location'] { color: var(--fg); }
+  .indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: 0 0;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+  .groups.is-ready .indicator {
+    transition: transform var(--d3) var(--ease-in-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html) { scroll-behavior: smooth; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .groups.is-ready .indicator { transition: none; }
+  }
+  .count { padding: 0 var(--s-sm); border-radius: var(--r-sm); background: var(--tile); font-size: var(--fs-micro); }
+
+  .group { scroll-margin-top: 3rem; }
+  .category { padding-top: var(--s-xl); }
+  .category-name {
+    margin-bottom: var(--s-md);
+    padding-bottom: var(--s-md);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-body);
+    font-weight: 400;
+    color: var(--fg);
+  }
+
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-xs) var(--gutter);
+  }
+  .tool {
+    --brand: var(--brand-on-light);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-md);
+    margin: 0 calc(-1 * var(--s-sm));
+    padding: var(--s-md) var(--s-sm);
+    border-radius: var(--r-md);
+    transition: background-color var(--d1) ease;
+  }
+  :global([data-theme='dark']) .tool { --brand: var(--brand-on-dark); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .tool { --brand: var(--brand-on-dark); }
+  }
+  .tool:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+  .logo {
+    flex: 0 0 1.25rem;
+    margin-top: var(--s-2xs);
+    color: var(--muted);
+    fill: currentColor;
+  }
+  .tool:hover .logo, .tool:focus-visible .logo { color: var(--brand); }
+  .monogram {
+    flex: 0 0 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: var(--s-2xs);
+    border-radius: var(--r-sm);
+    background: var(--mark);
+    font-size: var(--fs-glyph);
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .text { min-width: 0; display: flex; flex-direction: column; }
+  .name { line-height: var(--lh-compact); color: var(--fg); }
+  .arrow { margin-left: var(--s-xs); color: var(--muted); opacity: 0; transition: opacity var(--d1) ease; }
+  .tool:hover .arrow, .tool:focus-visible .arrow, .older a:hover .arrow, .older a:focus-visible .arrow { opacity: 1; }
+  .older .arrow { margin-left: 0; }
+  .description { font-size: var(--fs-small); line-height: var(--lh-compact); }
+  .detail { margin-top: var(--s-2xs); }
+
+  .older {
+    margin-top: var(--s-2xl);
+    padding-top: var(--s-lg);
+    border-top: 1px dashed var(--line);
+    font-size: var(--fs-small);
+  }
+  .older a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--s-sm);
+    min-height: 44px;
+    align-content: center;
+    color: var(--fg);
+  }
+  .older .micro { color: var(--muted); }
+  .older a:hover .micro { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+
+  @container (max-width: 64rem) {
+    .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (max-width: 48rem) {
+    .tools { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

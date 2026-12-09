@@ -8,9 +8,10 @@ const root = process.cwd();
 const blogDir = join(root, 'src/content/blog');
 const posts = readdirSync(blogDir).filter((name) => name.endsWith('.md'));
 const expectedLegacy = new Map([
-  ['a-minha-primeira-vez.md', '/2026/08/29/a-minha-primeira-vez/'],
+  ['a-minha-primeira-vez-mercado-de-capitais-angola.md', '/2026/08/29/a-minha-primeira-vez/'],
   ['i-will-never-be-25-years-old-again.md', '/2025/12/28/i-will-never-be-25-years-old-again/'],
   ['lookup-nao-exite-mais.md', '/2020/05/17/lookup-nao-exite-mais/'],
+  ['o-que-e-order-flow.md', '/2026/10/01/o-que-e-order-flow/'],
   ['nunca-mais-terei-25-anos-de-idade.md', '/2025/12/28/nunca-mais-terei-25-anos-de-idade/'],
   ['pare-de-limitar-o-frontend.md', '/2020/06/27/pare-de-limitar-o-frontend/'],
   ['refazendo-meu-portfolio-parte-1.md', '/2020/05/15/refazendo-meu-portfolio-parte-1/'],
@@ -19,7 +20,7 @@ const expectedLegacy = new Map([
 ]);
 
 describe('content migration', () => {
-  it('keeps all eight posts and explicit legacy metadata', () => {
+  it('keeps every post with explicit legacy metadata', () => {
     expect(posts.sort()).toEqual([...expectedLegacy.keys()].sort());
     for (const file of posts) {
       const source = readFileSync(join(blogDir, file), 'utf8');
@@ -35,11 +36,18 @@ describe('content migration', () => {
     expect(readFileSync(join(blogDir, withIdentifiers[0]), 'utf8')).toContain('legacyIdentifier: v-1f7a93f4');
   });
 
-  it('keeps poems empty and locks the light background with dark primary', () => {
+  it('keeps poems empty and takes its colours from the shared design package', () => {
     expect(readdirSync(join(root, 'src/content/poems')).filter((name) => /\.mdx?$/.test(name))).toHaveLength(0);
-    const css = readFileSync(join(root, 'src/styles/global.css'), 'utf8');
-    expect(css).toContain('--color-background: #f4f2ec');
-    expect(css).toContain('--color-primary: #212121');
+    const layout = readFileSync(join(root, 'src/layouts/BaseLayout.astro'), 'utf8');
+    expect(layout).toContain("import '@acidiney/ui/base.css';");
+    const css = readFileSync(join(root, 'src/styles/blog.css'), 'utf8');
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  });
+
+  it('links the translated pair in both directions', () => {
+    const translationOf = (file: string) => readFileSync(join(blogDir, file), 'utf8').match(/^translation: (.+)$/m)?.[1];
+    expect(translationOf('i-will-never-be-25-years-old-again.md')).toBe('nunca-mais-terei-25-anos-de-idade');
+    expect(translationOf('nunca-mais-terei-25-anos-de-idade.md')).toBe('i-will-never-be-25-years-old-again');
   });
 
   it('keeps the poem layout free of blog integrations', () => {

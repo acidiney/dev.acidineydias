@@ -1,51 +1,17 @@
 {
-  "name": "acidineydias.dev",
-  "type": "module",
+  "name": "acidineydias",
   "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
   "engines": {
-    "node": ">=24.0.0"
+    "node": "24.x",
+    "pnpm": "10.x"
   },
   "scripts": {
-    "build": "nuxt build",
-    "dev": "nuxt dev",
-    "generate": "nuxt generate",
-    "preview": "nuxt preview",
-    "postinstall": "nuxt prepare",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "typecheck": "nuxt typecheck",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "verify": "bun run lint && bun run typecheck && bun run test && bun run build"
-  },
-  "dependencies": {
-    "@nuxt/eslint": "^1.16.0",
-    "@nuxt/image": "^2.0.0",
-    "@nuxtjs/sitemap": "^8.2.3",
-    "@pinia/nuxt": "^1.0.1",
-    "@types/xml2js": "^0.4.14",
-    "@vite-pwa/nuxt": "^1.1.1",
-    "eslint": "^9.39.5",
-    "nuxt": "^4.5.0",
-    "nuxt-gtag": "^4.1.0",
-    "pinia": "^4.0.2",
-    "resend": "^6.17.2",
-    "typescript": "^5.9.3",
-    "vue": "^3.5.40",
-    "vue-router": "^4.6.4",
-    "xml2js": "^0.6.2"
-  },
-  "devDependencies": {
-    "@nuxt/test-utils": "^3.19.0",
-    "@nuxtjs/i18n": "^10.4.1",
-    "@nuxtjs/tailwindcss": "^6.14.0",
-    "@vue/test-utils": "^2.4.6",
-    "happy-dom": "^20.11.0",
-    "vitest": "^3.2.3",
-    "vue-tsc": "^2.2.10"
-  },
-  "trustedDependencies": [
-    "unrs-resolver"
-  ]
+    "dev:site": "pnpm --filter @acidiney/site dev",
+    "dev:blog": "pnpm --filter blog-acidineydias-dev dev",
+    "build": "pnpm --recursive --filter './apps/*' build",
+    "build:site": "pnpm --filter @acidiney/site build",
+    "build:blog": "pnpm --filter blog-acidineydias-dev build"
+  }
 }

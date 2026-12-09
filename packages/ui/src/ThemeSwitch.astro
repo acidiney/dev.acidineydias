@@ -1,0 +1,92 @@
+---
+interface Props {
+  labels: { group: string; light: string; dark: string };
+}
+
+const { labels } = Astro.props;
+---
+
+<div class="switch" role="group" aria-label={labels.group} hidden data-theme-switch>
+  <button type="button" data-set-theme="light" aria-label={labels.light} aria-pressed="false">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+  </button>
+  <button type="button" data-set-theme="dark" aria-label={labels.dark} aria-pressed="false">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+  </button>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const themeSwitch = document.querySelector('[data-theme-switch]');
+    const buttons = themeSwitch.querySelectorAll('[data-set-theme]');
+    const matches = (query) => matchMedia(query).matches;
+    const prefersDark = () => matches('(prefers-color-scheme: dark)');
+    const prefersReducedMotion = () => matches('(prefers-reduced-motion: reduce)');
+    const currentTheme = () => root.dataset.theme || (prefersDark() ? 'dark' : 'light');
+
+    const syncPressedState = () =>
+      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.setTheme === currentTheme())));
+
+    const applyTheme = (theme) => {
+      window.setThemeHints(theme);
+      window.saveTheme(theme);
+      syncPressedState();
+    };
+
+    const revealFrom = (button, theme) => {
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.style.setProperty('--reveal-x', `${x}px`);
+      root.style.setProperty('--reveal-y', `${y}px`);
+      root.style.setProperty('--reveal-radius', `${radius}px`);
+      root.classList.add('theme-vt');
+      const transition = document.startViewTransition(() => applyTheme(theme));
+      transition.finished.finally(() => {
+        root.classList.remove('theme-vt');
+        ['--reveal-x', '--reveal-y', '--reveal-radius'].forEach((property) => root.style.removeProperty(property));
+      });
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const theme = button.dataset.setTheme;
+        if (theme === currentTheme()) return;
+        if (!document.startViewTransition || prefersReducedMotion()) return applyTheme(theme);
+        revealFrom(button, theme);
+      });
+    });
+
+    document.addEventListener('themechange', syncPressedState);
+    syncPressedState();
+    themeSwitch.hidden = false;
+  })();
+</script>
+
+<style>
+  .switch {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--r-full);
+    background: var(--tile);
+    border: 1px solid var(--line);
+  }
+  .switch[hidden] { display: none; }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-full);
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
+</style>

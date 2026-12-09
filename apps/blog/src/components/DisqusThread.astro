@@ -1,26 +1,68 @@
 ---
-interface Props { legacyPath: string; legacyIdentifier?: string; title: string; }
-const { legacyPath, legacyIdentifier, title } = Astro.props;
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  legacyPath: string;
+  legacyIdentifier?: string;
+  title: string;
+}
+
+const { lang, legacyPath, legacyIdentifier, title } = Astro.props;
+const translate = t(lang);
 const shortname = import.meta.env.PUBLIC_DISQUS_SHORTNAME ?? 'acidineydias';
 const identifier = legacyIdentifier;
 const legacyUrl = new URL(legacyPath, 'https://blog.acidineydias.dev').href;
 ---
-<section class="comments" data-testid="disqus-thread" data-legacy-url={legacyUrl} data-legacy-identifier={identifier ?? ''} aria-label="Comentários">
-  <div id="disqus_thread"></div>
-  <noscript>Ative o JavaScript para ver os comentários.</noscript>
+
+<section class="comments" data-testid="disqus-thread" data-legacy-url={legacyUrl} data-legacy-identifier={identifier ?? ''} aria-labelledby="comments-title">
+  <h2 id="comments-title" class="label">{translate('article.comments')}</h2>
+  <button type="button" class="show-comments" data-show-comments hidden>{translate('article.showComments')}</button>
+  <div id="disqus_thread" tabindex="-1"></div>
+  <noscript>{translate('article.commentsNoScript')}</noscript>
 </section>
-<script is:inline define:vars={{ shortname, identifier, legacyUrl, title }}>
+
+<script is:inline define:vars={{ shortname, identifier, legacyUrl, title, lang }}>
   window.disqus_config = function () {
     this.page.url = legacyUrl;
     if (identifier) this.page.identifier = identifier;
     this.page.title = title;
+    this.language = lang === 'pt' ? 'pt' : 'en';
   };
-  const script = document.createElement('script');
-  script.src = `https://${shortname}.disqus.com/embed.js`;
-  script.dataset.timestamp = String(Date.now());
-  document.body.appendChild(script);
+  const showComments = document.querySelector('[data-show-comments]');
+  showComments.hidden = false;
+  showComments.addEventListener('click', () => {
+    showComments.remove();
+    const script = document.createElement('script');
+    script.src = `https://${shortname}.disqus.com/embed.js`;
+    script.dataset.timestamp = String(Date.now());
+    document.body.appendChild(script);
+    document.getElementById('disqus_thread').focus();
+  }, { once: true });
 </script>
+
 <style>
-.comments { width: 100%; padding-top: 1.5rem; }
-.comments noscript { color: var(--muted); font-size: .86rem; }
+  .comments { padding-top: var(--s-lg); border-top: 1px dashed var(--line); }
+  h2 { margin-bottom: var(--s-base); }
+  #disqus_thread:focus { outline: none; }
+  .show-comments {
+    padding: var(--s-xs) var(--s-md);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: none;
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--fs-small);
+    cursor: pointer;
+    transition: background-color var(--d1) var(--ease-out), transform var(--d1) var(--ease-out);
+  }
+  .show-comments:active { transform: scale(0.97); }
+  .show-comments:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .show-comments:hover { background: var(--line); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .show-comments:active { transform: none; }
+  }
+  noscript { font-size: var(--fs-small); color: var(--muted); }
 </style>

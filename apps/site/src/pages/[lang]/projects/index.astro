@@ -1,0 +1,166 @@
+---
+import SectionPage from '../../../layouts/SectionPage.astro';
+import { Image } from 'astro:assets';
+import ProductShot from '../../../components/ProductShot.astro';
+import { projectImage, screenPreload } from '../../../data/projectImages';
+import { langs, t, type Lang } from '../../../i18n/ui';
+import { projects, social } from '../../../data/profile';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const translate = t(lang);
+const github = social.find((link) => link.label === 'GitHub')!;
+const posterSizes = '(min-width: 65rem) 14rem, (min-width: 50rem) 18rem, 82vw';
+const firstPoster = projects[0]?.cover;
+const posterPreload = firstPoster && (await screenPreload(firstPoster.file, posterSizes));
+const collageProjects = projects.filter((project) => project.cover).slice(0, 3);
+const collageImages = collageProjects.map((project, index) => ({
+  accent: project.accent,
+  file: index === 0 && project.phone ? project.phone.file : project.cover!.file,
+}));
+---
+
+<SectionPage
+  lang={lang}
+  title={translate('projects.metaTitle')}
+  description={translate('projects.description')}
+  path="projects/"
+  backHref={`/${lang}/`}
+  crumbs={[{ label: translate('projects.title') }]}
+>
+  {posterPreload && <link slot="head" rel="preload" as="image" href={posterPreload.href} imagesrcset={posterPreload.srcset} imagesizes={posterPreload.sizes} type={posterPreload.type} fetchpriority="high" />}
+  <Fragment slot="aside">
+    <div class="thumb" aria-hidden="true" style="view-transition-name: projects">
+      {collageImages.map((image) => (
+        <span class="thumb-cover" style={`--cover-accent: ${image.accent ?? 'var(--mark)'}`}>
+          <Image src={projectImage(image.file)} alt="" widths={[192, 384]} sizes="6rem" loading="eager" />
+        </span>
+      ))}
+    </div>
+    <h1 class="title"><span class="mono hint" aria-hidden="true">[P]</span> {translate('projects.title')}</h1>
+    <p>{translate('projects.description')}</p>
+  </Fragment>
+
+  <ul class="posters">
+    {projects.map((project, index) => (
+      <li>
+        <a href={`/${lang}/projects/${project.slug}/`} class="card">
+          <div class="frame" style={`view-transition-name: ${project.slug}`}>
+            {project.cover ? (
+              <ProductShot screen={project.cover} phone={project.phone} accent={project.accent ?? '#888888'} lang={lang} layout="hero" fill decorative priority={index === 0} sizes={posterSizes} />
+            ) : (
+              <span class="poster" aria-hidden="true"></span>
+            )}
+          </div>
+          <h2 class="name">{project.name} <span class="micro">{project.year ? `’${String(project.year).slice(2)}` : '’[YY]'}</span></h2>
+          <p class="pitch">{project.story?.[lang].oneLiner ?? translate('projects.oneLiner')}</p>
+        </a>
+      </li>
+    ))}
+    <li>
+      <a href={github.href} class="more">
+        <h2 class="name">{translate('projects.more')} <span class="sr">{translate('external')}</span></h2>
+        <p class="pitch">{translate('projects.moreText')}</p>
+        <span class="micro">github.com/acidiney</span>
+      </a>
+    </li>
+  </ul>
+</SectionPage>
+
+<style>
+  .thumb {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+    width: 6rem;
+    height: 6rem;
+    margin-bottom: var(--s-lg);
+    padding: 3px;
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    background: var(--tile);
+    border: 1px solid var(--line);
+  }
+  .thumb-cover {
+    position: relative;
+    overflow: hidden;
+    border-radius: calc(var(--r-lg) - 3px);
+    background: color-mix(in oklch, var(--cover-accent) 18%, var(--tile));
+  }
+  .thumb-cover:first-child { grid-row: 1 / -1; }
+  .thumb-cover:not(:first-child) { border-radius: 4px; }
+  .thumb-cover:first-child { border-radius: calc(var(--r-lg) - 3px) 4px 4px calc(var(--r-lg) - 3px); }
+  .thumb-cover:nth-child(2) { border-top-right-radius: calc(var(--r-lg) - 3px); }
+  .thumb-cover:nth-child(3) { border-bottom-right-radius: calc(var(--r-lg) - 3px); }
+  .thumb-cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+  }
+  .thumb-cover:first-child img { object-position: center top; }
+  .title { margin-bottom: var(--s-md); font-size: var(--fs-body); font-weight: 400; color: var(--fg); }
+  .hint { color: var(--muted); }
+
+  .posters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-xl) var(--gutter);
+  }
+  .card { display: block; }
+  .frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: var(--tile);
+  }
+  .poster {
+    display: block;
+    height: 100%;
+    background: var(--mark);
+    opacity: 0.5;
+    transition: transform var(--d2) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover .poster { transform: scale(1.015); }
+  }
+  .name {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-base);
+    margin: var(--s-md) 0 var(--s-2xs);
+    font-size: var(--fs-body);
+    font-weight: 400;
+    color: var(--fg);
+  }
+  .pitch { font-size: var(--fs-small); }
+  .more {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--s-xs);
+    aspect-ratio: 16 / 10;
+    padding: var(--s-lg);
+    border-radius: var(--r-lg);
+    border: 1px dashed var(--line);
+  }
+  .more .name { margin: 0; }
+
+  @container (max-width: 64rem) {
+    .posters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (max-width: 48rem) {
+    .posters { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .poster, .card:hover .poster { transform: none; }
+  }
+</style>

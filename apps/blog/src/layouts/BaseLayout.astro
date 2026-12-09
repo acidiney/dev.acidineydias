@@ -1,66 +1,132 @@
 ---
-import SearchDialog from '../components/SearchDialog.vue';
-import type { BlogImageSource } from '../lib/content';
-import { SITE_COPYRIGHT } from '../lib/content';
-import '../styles/global.css';
+import '@acidiney/ui/base.css';
+import '../styles/blog.css';
+import ThemeHead from '@acidiney/ui/ThemeHead.astro';
+import ThemeSwitch from '@acidiney/ui/ThemeSwitch.astro';
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.jpg';
+import { ABOUT_ORIGIN, metaDescription } from '../lib/content';
+import { other, t, themeLabels, type Lang } from '../i18n/ui';
 
-interface Props { title: string; description: string; canonical?: string; image?: string; type?: 'website' | 'article'; noindex?: boolean; language?: 'pt' | 'en'; preloadImage?: BlogImageSource; }
-const { title, description, canonical = Astro.url.pathname, image = '/assets/img/acidiney-brand.jpg', type = 'website', noindex = false, language = 'pt', preloadImage } = Astro.props;
-const canonicalUrl = new URL(canonical, Astro.site);
-const imageUrl = new URL(image, Astro.site);
-const fullTitle = title === 'Acidiney Dias' ? title : `${title} · Acidiney Dias`;
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path: string;
+  alternates?: Partial<Record<Lang, string>>;
+  type?: 'website' | 'article';
+  image?: SocialImage;
+  article?: ArticleFacts;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+interface SocialImage {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+interface ArticleFacts {
+  publishedTime: Date;
+  author: string;
+  tags: string[];
+}
+
+const brandImage: SocialImage = { src: '/assets/img/acidiney-brand.jpg', width: 460, height: 460, alt: 'Acidiney Dias' };
+const { lang, title, description, path, alternates = {}, type = 'website', image = brandImage, article, noindex = false, jsonLd } = Astro.props;
+const searchDescription = metaDescription(description);
+const openGraphLocales = { en: 'en_GB', pt: 'pt_PT' } as const;
+const translatedLanguages = Object.keys(alternates).filter((alternateLang) => alternateLang !== lang) as Lang[];
+const isWideImage = image.width >= image.height * 1.3;
+const translate = t(lang);
+const otherLang = other(lang);
+const canonical = new URL(path, Astro.site);
+const imageUrl = new URL(image.src, Astro.site);
+const otherLanguagePath = alternates[otherLang] ?? `/${otherLang}/`;
 const gaId = import.meta.env.PUBLIC_GA_ID;
 const adsenseClient = import.meta.env.VUE_GOOGLE_ADSENSE;
+const year = new Date().getUTCFullYear();
 ---
+
 <!doctype html>
-<html lang={language}>
+<html lang={lang}>
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    <meta charset="utf-8" />
+    <ThemeHead />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={searchDescription} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && Object.entries(alternates).map(([alternateLang, alternatePath]) => (
+      <link rel="alternate" hreflang={alternateLang} href={new URL(alternatePath, Astro.site)} />
+    ))}
+    {!noindex && alternates.en && <link rel="alternate" hreflang="x-default" href={new URL(alternates.en, Astro.site)} />}
+    <meta name="author" content={article?.author ?? 'Acidiney Dias'} />
     <meta property="og:type" content={type} />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={searchDescription} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content={String(image.width)} />
+    <meta property="og:image:height" content={String(image.height)} />
+    <meta property="og:image:alt" content={image.alt} />
     <meta property="og:site_name" content="Acidiney Dias" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={imageUrl} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
-    <link rel="alternate" type="application/rss+xml" title="Artigos de Acidiney Dias" href="/blog/rss.xml" />
-    <link rel="alternate" type="application/rss+xml" title="Poemas de Acidiney Dias" href="/poems/rss.xml" />
-    <link rel="icon" type="image/jpeg" href="/assets/img/acidiney-brand.jpg" />
-    <link rel="apple-touch-icon" href="/assets/img/acidiney-brand.jpg" />
-    <meta name="theme-color" content="#f4f2ec" />
-    {preloadImage && <link rel="preload" as="image" href={preloadImage.src} imagesrcset={preloadImage.srcset} imagesizes="(max-width: 1092px) calc(100vw - 2rem), 1060px" fetchpriority="high" />}
+    <meta property="og:locale" content={openGraphLocales[lang]} />
+    {translatedLanguages.map((alternateLang) => <meta property="og:locale:alternate" content={openGraphLocales[alternateLang]} />)}
+    {article && <meta property="article:published_time" content={article.publishedTime.toISOString()} />}
+    {article && <meta property="article:author" content={ABOUT_ORIGIN} />}
+    {article?.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    <meta name="twitter:card" content={isWideImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:image:alt" content={image.alt} />
+    <link rel="alternate" type="application/rss+xml" title={translate('meta.title')} href={`/${lang}/rss.xml`} />
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+    <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {adsenseClient && <script is:inline async crossorigin="anonymous" src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}></script>}
     {gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>}
-    {gaId && <script is:inline define:vars={{ gaId }}>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date()); gtag('config', gaId);
-    </script>}
+    {gaId && (
+      <script is:inline define:vars={{ gaId }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', gaId);
+      </script>
+    )}
   </head>
   <body>
-    <a class="skip-link" href="#content">Saltar para o conteúdo</a>
-    <header class="site-header" data-testid="site-header">
-      <div class="shell site-header__inner">
-        <a class="brand" href="/" aria-label="blog.acidineydias.dev">
-          <img src="/assets/img/acidiney-brand.jpg" width="460" height="460" alt="" />
-          <span>blog.acidineydias.dev</span>
+    <a class="skip-link" href="#main">{translate('skip')}</a>
+    <div class="wrap wrap--hero page">
+      <header class="c-read site-header" data-testid="site-header">
+        <a class="brand" href={`/${lang}/`} aria-label={translate('brand.label')}>
+          <Image src={avatar} alt="" width={32} height={32} densities={[1, 2]} loading="eager" />
+          <span>Acidiney Dias <span class="brand-section">/ {translate('brand.section')}</span></span>
         </a>
-        <nav class="nav" aria-label="Navegação principal">
-          <a href="/blog/">Artigos</a><a href="/poems/">Poemas</a><a href="/blog/tags/">Assuntos</a>
-        </nav>
-        <SearchDialog client:idle={{ timeout: 800 }} />
-      </div>
-    </header>
-    <main id="content"><slot /></main>
-    <footer class="footer"><div class="shell footer__inner"><span>Textos sobre software, trabalho, dinheiro e vida.</span><span>© {SITE_COPYRIGHT} Acidiney Dias · <a href="/blog/rss.xml">RSS</a></span></div></footer>
+        <ThemeSwitch labels={themeLabels(lang)} />
+      </header>
+
+      <slot name="aside" />
+
+      <main id="main" class="c-read">
+        <slot />
+      </main>
+
+      <footer class="c-read site-footer">
+        <ul class="footer-links">
+          <li><a href={`${ABOUT_ORIGIN}/${lang}/`}>{translate('footer.about')}</a></li>
+          <li><a href={`/${lang}/`}>{translate('footer.all')}</a></li>
+          <li><a href={`/${lang}/tags/`}>{translate('index.topics')}</a></li>
+          <li><a href={`/${lang}/poems/`}>{translate('footer.poems')}</a></li>
+          <li><a href={`/${lang}/rss.xml`}>{translate('footer.rss')}</a></li>
+          <li><a href="mailto:hireme@acidineydias.dev">hireme@acidineydias.dev</a></li>
+        </ul>
+        <p class="micro footer-meta">
+          © {year} · <a href={otherLanguagePath} hreflang={otherLang} lang={otherLang} aria-label={translate('footer.language')}>{otherLang.toUpperCase()}</a> · <a href="/llms.txt">llms.txt</a>
+        </p>
+      </footer>
+    </div>
   </body>
 </html>

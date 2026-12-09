@@ -1,22 +1,55 @@
 ---
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const translate = t(Astro.props.lang);
 const endpoint = import.meta.env.PUBLIC_NEWSLETTER_ENDPOINT;
 ---
-{endpoint && <section class="newsletter" data-testid="newsletter" aria-labelledby="newsletter-title">
-  <p class="eyebrow">Por email</p>
-  <h2 id="newsletter-title">Novos textos por email.</h2>
-  <p>Envio um email quando publico um texto novo.</p>
-  <form action={endpoint} method="post">
-    <label class="sr-only" for="newsletter-email">Email</label>
-    <input id="newsletter-email" name="EMAIL" type="email" autocomplete="email" placeholder="nome@exemplo.com" required />
-    <button type="submit">Subscrever</button>
-  </form>
-</section>}
+
+{endpoint && (
+  <section class="newsletter" data-testid="newsletter" aria-labelledby="newsletter-title">
+    <h2 id="newsletter-title">{translate('newsletter.title')}</h2>
+    <p>{translate('newsletter.text')}</p>
+    <form action={endpoint} method="post">
+      <label class="sr" for="newsletter-email">{translate('newsletter.label')}</label>
+      <input id="newsletter-email" name="EMAIL" type="email" autocomplete="email" placeholder={translate('newsletter.placeholder')} required />
+      <button type="submit">{translate('newsletter.submit')}</button>
+    </form>
+  </section>
+)}
+
 <style>
-.newsletter { margin: 3rem 0 0; border-top: 1px solid var(--rule); padding-top: 1.5rem; }
-.newsletter h2 { font: 700 clamp(1.6rem, 3vw, 1.8rem)/1.05 var(--font-display); letter-spacing: -.03em; margin: .45rem 0 .7rem; }
-.newsletter > p:not(.eyebrow) { color: var(--muted); margin: .4rem 0; }
-form { display: flex; gap: .65rem; max-width: 680px; margin-top: 1.2rem; }
-input { flex: 1; min-width: 0; background: transparent; border: 1px solid var(--muted); color: var(--ink); border-radius: 0; padding: .8rem; font: inherit; }
-button { background: var(--ink); color: var(--background); border: 1px solid var(--ink); border-radius: 0; padding: .8rem 1.1rem; font-weight: 750; }
-@media (max-width: 560px) { form { flex-direction: column; } }
+  .newsletter {
+    padding: var(--s-base);
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: var(--tile);
+  }
+  h2 { font-size: var(--fs-body); font-weight: 500; color: var(--fg); }
+  p { margin-top: var(--s-2xs); font-size: var(--fs-small); color: var(--muted); }
+  form { display: flex; flex-wrap: wrap; gap: var(--s-sm); margin-top: var(--s-md); }
+  input {
+    flex: 1 1 12rem;
+    min-height: 40px;
+    padding: 0 var(--s-md);
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+  }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  button {
+    min-height: 40px;
+    padding: 0 var(--s-base);
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--fg);
+    color: var(--bg);
+    font-size: var(--fs-small);
+    cursor: pointer;
+  }
 </style>

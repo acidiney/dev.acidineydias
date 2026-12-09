@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { poemsIn } from '../../../lib/collections';
+import { poemPath, shortDate } from '../../../lib/content';
+import { langs, t, type Lang } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const translate = t(lang);
+const poems = await poemsIn(lang);
+const alternates = Object.fromEntries(langs.map((alternate) => [alternate, `/${alternate}/poems/`]));
+---
+
+<BaseLayout lang={lang} title={`${translate('poems.title')} — Acidiney Dias`} description={translate('poems.description')} path={`/${lang}/poems/`} alternates={alternates} noindex={poems.length === 0}>
+  <section data-testid="poems-index">
+    <header class="page-intro">
+      <h1 class="page-title">{translate('poems.title')}</h1>
+      <p class="page-lead">{translate('poems.description')}</p>
+    </header>
+    {poems.length > 0 ? (
+      <ol class="post-list">
+        {poems.map((poem) => (
+          <li>
+            <a href={poemPath(poem)}>
+              <time class="micro" datetime={poem.data.date.toISOString()}>{shortDate(poem.data.date, lang)}</time>
+              <span class="post-title">{poem.data.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="empty">
+        {translate('poems.empty')} <a href={`/${lang}/`}>{translate('poems.emptyHint')} →</a>
+      </p>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .empty { color: var(--muted); }
+  .empty a { color: var(--accent); }
+</style>

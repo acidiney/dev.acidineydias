@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { blogPath, shortDate } from '../lib/content';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ol class="post-list" data-testid="post-list">
+  {posts.map((post) => (
+    <li>
+      <a href={blogPath(post)} data-testid="blog-card">
+        <time class="micro" datetime={post.data.date.toISOString()}>{shortDate(post.data.date, post.data.language)}</time>
+        <span class="post-title">{post.data.title}</span>
+      </a>
+    </li>
+  ))}
+</ol>

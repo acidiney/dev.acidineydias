@@ -28,12 +28,13 @@ try {
     throw new Error(`configured Astro build exited with ${build.status}`);
   }
 
-  const html = readFileSync(join(output, 'blog', 'a-minha-primeira-vez', 'index.html'), 'utf8');
+  const html = readFileSync(join(output, 'pt', 'a-minha-primeira-vez-mercado-de-capitais-angola', 'index.html'), 'utf8');
   const autoAdsPages = [
-    join(output, 'index.html'),
-    join(output, 'blog', 'index.html'),
-    join(output, 'blog', 'a-minha-primeira-vez', 'index.html'),
-    join(output, 'poems', 'index.html'),
+    join(output, 'pt', 'index.html'),
+    join(output, 'en', 'index.html'),
+    join(output, 'pt', 'a-minha-primeira-vez-mercado-de-capitais-angola', 'index.html'),
+    join(output, 'pt', 'tags', 'index.html'),
+    join(output, 'pt', 'poems', 'index.html'),
   ].map((path) => readFileSync(path, 'utf8'));
   const autoAdsLoader = `pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${expected.client}`;
   const assertions = [

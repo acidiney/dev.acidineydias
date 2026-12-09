@@ -1,0 +1,472 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ThemeSwitch from '@acidiney/ui/ThemeSwitch.astro';
+import avatar from '../../assets/avatar.jpg';
+import { langs, other, t, themeLabels, type Lang } from '../../i18n/ui';
+import { person, social, experience, projects, companies, currentJob, withCompanies } from '../../data/profile';
+import { featuredTools } from '../../data/tools';
+import { shortDate } from '@acidiney/ui/dates';
+import ProductShot from '../../components/ProductShot.astro';
+import { screenPreload } from '../../data/projectImages';
+import { blogOrigin, latestPosts } from '../../data/blog';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const translate = t(lang);
+const featuredProject = projects.find((project) => project.feature)!;
+const heroSizes = '(min-width: 65rem) 28rem, (min-width: 50rem) 32rem, 82vw';
+const heroPreload = featuredProject.cover && (await screenPreload(featuredProject.cover.file, heroSizes));
+const otherProjects = projects.filter((project) => !project.feature);
+const [latestPost] = await latestPosts(lang);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: new URL(`/${lang}/`, person.url).href,
+  inLanguage: lang,
+  mainEntity: {
+    '@type': 'Person',
+    name: person.name,
+    jobTitle: person.jobTitle,
+    email: `mailto:${person.email}`,
+    url: person.url,
+    image: new URL('/og/acidiney-dias.jpg', person.url).href,
+    address: { '@type': 'PostalAddress', addressCountry: 'PT' },
+    worksFor: { '@type': 'Organization', name: currentJob.company, url: currentJob.url },
+    sameAs: [...social.map((link) => link.href), blogOrigin],
+  },
+};
+---
+
+<Base lang={lang} title={translate('meta.title')} description={translate('meta.description')} type="profile" jsonLd={jsonLd}>
+  {heroPreload && <link slot="head" rel="preload" as="image" href={heroPreload.href} imagesrcset={heroPreload.srcset} imagesizes={heroPreload.sizes} type={heroPreload.type} fetchpriority="high" />}
+  <div class="wrap wrap--hero">
+    <div class="c-read">
+      <header class="top">
+        <span class="egg">
+          <button type="button" class="egg-button" aria-label={translate('egg.label')} data-egg={JSON.stringify((['egg.1', 'egg.2', 'egg.3', 'egg.4', 'egg.5'] as const).map((key) => translate(key)))}>
+            <Image src={avatar} alt={person.name} width={60} height={60} densities={[1, 2]} class="avatar" loading="eager" fetchpriority="high" />
+          </button>
+          <span class="egg-bubble" role="status" aria-live="polite"></span>
+        </span>
+        <ThemeSwitch labels={themeLabels(lang)} />
+      </header>
+
+      <main id="main">
+        <h1 class="hello">
+          <span>{translate('home.hello')}</span><br />
+          <span class="role">{translate('home.role')}</span>
+        </h1>
+
+        <p class="bio" set:html={withCompanies(translate('home.bio1'), lang)} />
+        <p class="bio bio--last" set:html={withCompanies(translate('home.bio2'), lang)} />
+
+        <details class="fold">
+          <summary>
+            <span class="dots" aria-hidden="true"></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M8.1 8.1 20 20M8.1 15.9 20 4"></path></svg>
+            <span class="mono fold-label"><span class="when-closed">{translate('fold.more')}</span><span class="when-open">{translate('fold.less')}</span></span>
+            <span class="dots" aria-hidden="true"></span>
+          </summary>
+          <div class="fold-body">
+            <p set:html={withCompanies(translate('fold.p1'), lang)} />
+            <p set:html={withCompanies(translate('fold.p2'), lang)} />
+            <p set:html={withCompanies(translate('fold.p3'), lang)} />
+            <p set:html={withCompanies(translate('fold.p4'), lang)} />
+            <p set:html={withCompanies(translate('fold.p5'), lang)} />
+            <ol class="notes micro">
+              <li>1. {translate('fold.n1')}</li>
+              <li>2. {translate('fold.n2')}</li>
+              <li>3. <a href={`mailto:${person.email}`}>{person.email}</a></li>
+            </ol>
+          </div>
+        </details>
+
+        <section class="exp" aria-labelledby="h-exp">
+          <div class="exp-head">
+            <h2 id="h-exp" class="label">{translate('exp.title')}</h2>
+            <a class="cv" href={person.cv}>{translate('exp.cv')}<span class="sr"> {translate('external')}</span></a>
+          </div>
+          <ol>
+            {experience.map((job) => (
+              <li class="job">
+                <span class="logo" aria-hidden="true">
+                  <img src={job.logo.src} width="20" height="20" alt="" loading="lazy" decoding="async" class:list={{ 'logo-invert': job.logo.invertInDark }} />
+                </span>
+                <span class="job-name">
+                  <a href={job.url} class="company">
+                    {job.company}
+                    {job.client && (<><span aria-hidden="true"> → </span><span class="sr">, {translate('exp.for')} </span>{job.client}</>)}
+                  </a>
+                  <span aria-hidden="true" class="sep"> · </span>
+                  <span>{job.role}</span>
+                </span>
+                <span class="leader" aria-hidden="true"></span>
+                <span class="years">{job.start} – {job.end ?? translate('exp.present')}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <h2 class="sr">{translate('projects.title')}</h2>
+        <div class="tiles">
+          <a href={`/${lang}/projects/${featuredProject.slug}/`} class="tile tile--feature" style={`view-transition-name: ${featuredProject.slug}`}>
+            {featuredProject.cover ? (
+              <ProductShot screen={featuredProject.cover} phone={featuredProject.phone} accent={featuredProject.accent ?? '#888888'} lang={lang} layout="hero" fill decorative priority sizes={heroSizes} />
+            ) : (
+              <span class="poster" aria-hidden="true"></span>
+            )}
+            <span class="tile-name">{featuredProject.name}<span class="sr"> — {translate('projects.open')}</span></span>
+            <span class="tile-key mono" aria-hidden="true">{featuredProject.key.toUpperCase()}</span>
+          </a>
+          {otherProjects.map((project) => (
+            <a href={`/${lang}/projects/${project.slug}/`} class="tile tile--square" style={`view-transition-name: ${project.slug}`}>
+              {project.cover ? (
+                <ProductShot screen={project.cover} accent={project.accent ?? '#888888'} lang={lang} layout="peek" fill decorative sizes="(min-width: 65rem) 21rem, (min-width: 50rem) 41vw, (min-width: 35rem) 64vw, 128vw" />
+              ) : (
+                <span class="poster" aria-hidden="true"></span>
+              )}
+              <span class="tile-name">{project.name}<span class="sr"> — {translate('projects.open')}</span></span>
+              <span class="tile-key mono" aria-hidden="true">{project.key.toUpperCase()}</span>
+            </a>
+          ))}
+
+          <div class="tile-pair">
+          {latestPost ? (
+            <a href={latestPost.url} class="tile tile--row">
+              {latestPost.image ? (
+                <img class="cover" src={latestPost.image.src} srcset={latestPost.image.srcset} sizes="9rem" width={latestPost.image.width} height={latestPost.image.height} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <span class="cover" aria-hidden="true"></span>
+              )}
+              <span class="row-body">
+                <h2 class="row-title">{translate('writing.title')}</h2>
+                <span class="row-text">{latestPost.title}</span>
+                <time class="micro" datetime={latestPost.date}>{shortDate(new Date(latestPost.date), lang)}</time>
+              </span>
+              <span class="tile-key mono" aria-hidden="true">B</span>
+            </a>
+          ) : (
+            <a href={`${blogOrigin}/${lang}/`} class="tile tile--row">
+              <span class="cover" aria-hidden="true"></span>
+              <span class="row-body">
+                <h2 class="row-title">{translate('writing.title')}</h2>
+                <span class="row-text">{translate('writing.empty')}</span>
+              </span>
+              <span class="tile-key mono" aria-hidden="true">B</span>
+            </a>
+          )}
+
+          <a href={`/${lang}/stack/`} class="tile tile--stack" style="view-transition-name: stack">
+            <h2 class="sr">{translate('stack.title')}</h2>
+            <span class="stack-logos" aria-hidden="true">
+              {featuredTools.map((tool) => (
+                <svg class="stack-logo" width="20" height="20" style={`--brand-on-light: ${tool.brandOnLight}; --brand-on-dark: ${tool.brandOnDark}`}><use href={`/icons/tools.svg#${tool.icon}`} /></svg>
+              ))}
+            </span>
+            <span class="tile-key mono" aria-hidden="true">S</span>
+          </a>
+          </div>
+        </div>
+      </main>
+
+      <footer class="foot">
+        <ul>
+          <li><a href={`/${lang}/projects/`}>{translate('footer.projects')}</a></li>
+          <li><a href={`mailto:${person.email}`}>{person.email}</a></li>
+          {social.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+          <li><a href={`/${other(lang)}/`} lang={other(lang)} hreflang={other(lang)} class="lang">{other(lang).toUpperCase()}</a></li>
+        </ul>
+      </footer>
+    </div>
+  </div>
+
+  {companies.map((company) => (
+    <div id={`card-${company.id}`} class="card" role="tooltip" hidden>
+      <span class="card-head">
+        {company.logo && <img src={company.logo.src} width="20" height="20" alt="" loading="lazy" decoding="async" class:list={['card-logo', { 'card-logo--wide': company.logo.wide, 'logo-invert': company.logo.invertInDark, 'card-logo--light': company.logo.srcDark, 'card-logo--bare': company.logo.srcDark }]} />}
+        {company.logo?.srcDark && <img src={company.logo.srcDark} width="20" height="20" alt="" loading="lazy" decoding="async" class:list={['card-logo', 'card-logo--dark', 'card-logo--bare', { 'card-logo--wide': company.logo.wide }]} />}
+        <span class="card-name">{company.name}</span>
+      </span>
+      <span class="card-about">{company.about[lang]}</span>
+      <span class="card-detail micro">{company.detail[lang]}</span>
+    </div>
+  ))}
+</Base>
+
+<script>
+  const eggButton = document.querySelector<HTMLButtonElement>('[data-egg]');
+  const eggBubble = document.querySelector<HTMLElement>('.egg-bubble');
+  const eggLines: string[] = JSON.parse(eggButton?.dataset.egg ?? '[]');
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let eggClicks = 0;
+  let eggTimer = 0;
+
+  eggButton?.addEventListener('click', () => {
+    if (!eggBubble || eggLines.length === 0) return;
+    eggBubble.textContent = eggLines[Math.min(eggClicks, eggLines.length - 1)];
+    eggClicks += 1;
+    eggBubble.classList.add('is-open');
+    window.clearTimeout(eggTimer);
+    eggTimer = window.setTimeout(() => eggBubble.classList.remove('is-open'), 2400);
+    if (calm()) return;
+    eggButton.getAnimations().forEach((animation) => animation.cancel());
+    eggButton.animate(
+      [{ rotate: '0deg' }, { rotate: '-8deg' }, { rotate: '6deg' }, { rotate: '-3deg' }, { rotate: '0deg' }],
+      { duration: 500, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+    );
+  });
+</script>
+
+<script>
+  const triggers = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+  let openCard: HTMLElement | null = null;
+  let hideTimer = 0;
+  let openTimer = 0;
+  let closedAt = 0;
+
+  const place = (trigger: HTMLElement, card: HTMLElement) => {
+    const gap = 8;
+    const box = trigger.getBoundingClientRect();
+    const left = Math.min(Math.max(box.left, gap), window.innerWidth - card.offsetWidth - gap);
+    const below = box.bottom + gap;
+    const above = below + card.offsetHeight > window.innerHeight - gap;
+    card.style.left = `${left}px`;
+    card.style.top = `${above ? box.top - card.offsetHeight - gap : below}px`;
+    card.style.transition = 'none';
+    card.style.setProperty('--card-from', above ? '4px' : '-4px');
+    card.getBoundingClientRect();
+    card.style.transition = '';
+  };
+
+  const hide = () => {
+    window.clearTimeout(openTimer);
+    const card = openCard;
+    if (!card) return;
+    openCard = null;
+    closedAt = performance.now();
+    card.classList.remove('is-open');
+    hideTimer = window.setTimeout(() => (card.hidden = true), 160);
+  };
+
+  const show = (trigger: HTMLElement) => {
+    const card = document.getElementById(`card-${trigger.dataset.card}`);
+    if (!card || card === openCard) return;
+    window.clearTimeout(hideTimer);
+    document.querySelectorAll<HTMLElement>('.card').forEach((other) => {
+      other.classList.remove('is-open');
+      other.hidden = other !== card;
+    });
+    openCard = null;
+    card.hidden = false;
+    place(trigger, card);
+    openCard = card;
+    requestAnimationFrame(() => card.classList.add('is-open'));
+  };
+
+  const showWithIntent = (trigger: HTMLElement) => {
+    window.clearTimeout(openTimer);
+    const warm = openCard !== null || performance.now() - closedAt < 300;
+    if (warm) return show(trigger);
+    openTimer = window.setTimeout(() => show(trigger), 150);
+  };
+
+  triggers.forEach((trigger) => {
+    trigger.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && showWithIntent(trigger));
+    trigger.addEventListener('pointerleave', hide);
+    trigger.addEventListener('focus', () => show(trigger));
+    trigger.addEventListener('blur', hide);
+  });
+  document.addEventListener('keydown', (event) => event.key === 'Escape' && hide());
+  window.addEventListener('scroll', hide, { passive: true });
+</script>
+
+<style>
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-base); margin-bottom: var(--s-xl); }
+  .avatar { width: 3.75rem; height: 3.75rem; border-radius: var(--r-lg); border: 1px solid var(--line); object-fit: cover; }
+  .egg { position: relative; display: inline-flex; }
+  .egg-button {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-lg);
+    background: none;
+    cursor: pointer;
+    transition: transform var(--d1) var(--ease-out);
+  }
+  .egg-button:active { transform: scale(0.94); }
+  .egg-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .egg-bubble {
+    position: absolute;
+    left: calc(100% + var(--s-sm));
+    bottom: 60%;
+    padding: var(--s-xs) var(--s-md);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md) var(--r-md) var(--r-md) var(--r-sm);
+    background: var(--bg);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+    color: var(--fg);
+    font-size: var(--fs-small);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.92);
+    transform-origin: 0 100%;
+    transition: opacity var(--d2) var(--ease-out), transform var(--d2) var(--ease-out);
+  }
+  .egg-bubble.is-open { opacity: 1; transform: none; }
+
+  .hello { margin-bottom: var(--s-lg); font-size: var(--fs-body); font-weight: 400; line-height: var(--lh-body); color: var(--fg); }
+  .role { color: var(--muted); }
+  .bio { margin-bottom: var(--s-base); }
+  .bio--last { margin-bottom: var(--s-2xl); }
+  .fold { margin-bottom: var(--s-xl); }
+  .fold summary {
+    display: flex; align-items: center; gap: var(--s-md);
+    min-height: 44px; cursor: pointer; list-style: none; color: var(--muted);
+  }
+  .fold summary::-webkit-details-marker { display: none; }
+  .dots { flex: 1; border-top: 2px dotted var(--line); }
+  .fold-label { font-size: var(--fs-micro); letter-spacing: 0.04em; }
+  .when-open, .fold[open] .when-closed { display: none; }
+  .fold[open] .when-open { display: inline; }
+  .fold[open] summary svg { animation: snip var(--d3) var(--ease-out); }
+  @keyframes snip { 40% { rotate: -24deg; } }
+  .fold::details-content {
+    block-size: 0; opacity: 0; overflow: clip;
+    transition: block-size var(--d2) var(--ease-out), opacity var(--d2) var(--ease-out), content-visibility var(--d2) allow-discrete;
+  }
+  .fold[open]::details-content {
+    block-size: auto; opacity: 1;
+    transition-duration: var(--d3); transition-timing-function: var(--ease-out);
+  }
+  .fold-body { padding-top: var(--s-lg); }
+  .fold-body p { margin-bottom: var(--s-base); }
+  .notes { display: flex; flex-direction: column; gap: var(--s-sm); margin-top: var(--s-lg); }
+  .exp { margin-bottom: var(--s-2xl); }
+  .exp-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-base); margin-bottom: var(--s-md); }
+  .exp-head .label { font-weight: 500; }
+  .cv { font-size: var(--fs-small); color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+  .job { display: flex; align-items: center; gap: var(--s-md); padding: var(--s-sm) 0; }
+  .logo { flex: 0 0 1.25rem; width: 1.25rem; height: 1.25rem; display: inline-flex; align-items: center; justify-content: center; }
+  .logo img {
+    --logo-invert: invert(0);
+    --logo-grey: grayscale(1);
+    width: 1rem;
+    height: 1rem;
+    object-fit: contain;
+    filter: var(--logo-invert) var(--logo-grey);
+    transition: filter var(--d1) var(--ease-out), opacity var(--d1) var(--ease-out);
+  }
+  .logo .logo-invert { opacity: 0.5; }
+  .job:hover .logo img, .job:focus-within .logo img { --logo-grey: grayscale(0); opacity: 1; }
+  :global(:root[data-theme='dark']) .logo-invert { --logo-invert: invert(1); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .logo-invert { --logo-invert: invert(1); }
+  }
+  .job-name { min-width: 0; }
+  .company { color: var(--fg); }
+  .sep { color: var(--muted); }
+  .leader { flex: 1 1 1.5rem; min-width: 1.5rem; margin: 0 var(--s-xs); border-top: 2px dotted var(--line); }
+  .years { flex: 0 0 auto; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--gutter); }
+  .tile {
+    position: relative; display: block; overflow: hidden;
+    border-radius: var(--r-lg); background: var(--tile); border: 1px solid var(--line);
+    transition: transform var(--d2) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tile:hover { transform: translateY(-2px); }
+  }
+  .tile:active { transform: scale(0.98); transition-duration: var(--d1); }
+  .tile--feature { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  .tile--square { aspect-ratio: 1; }
+  .poster { position: absolute; inset: 0; background: var(--mark); opacity: 0.5; }
+  .tile-name {
+    position: absolute; left: var(--s-md); bottom: var(--s-md);
+    padding: var(--s-2xs) var(--s-sm); border-radius: var(--r-sm);
+    background: var(--label); color: var(--fg); font-size: var(--fs-micro);
+  }
+  .tile-key { position: absolute; right: var(--s-md); bottom: var(--s-md); font-size: var(--fs-micro); color: var(--muted); }
+
+  .tile--row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-base) var(--s-lg); padding: var(--s-md); }
+  .cover { flex: 0 0 9rem; width: 9rem; height: 9rem; border-radius: var(--r-md); background: var(--bg); object-fit: cover; }
+  .row-body { flex: 1 1 10rem; display: flex; flex-direction: column; gap: var(--s-sm); }
+  .row-title { font-size: var(--fs-small); font-weight: 400; color: var(--muted); }
+  .row-text { color: var(--fg); }
+
+  .tile-pair { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: var(--gutter); }
+  .tile-pair .cover { flex-basis: 7rem; width: 7rem; height: 7rem; }
+  .tile-pair .row-body { flex-basis: 8rem; }
+  .tile--stack { display: flex; align-items: center; justify-content: center; padding: var(--s-md) 1.5rem; }
+  .stack-logos { display: grid; grid-template-columns: repeat(3, 1.75rem); gap: 0.5rem; }
+  .stack-logo {
+    --brand: var(--brand-on-light);
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    color: var(--brand);
+    fill: currentColor;
+  }
+  :global([data-theme='dark']) .stack-logo { --brand: var(--brand-on-dark); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .stack-logo { --brand: var(--brand-on-dark); }
+  }
+  @media (max-width: 40rem) {
+    .tile-pair { grid-template-columns: 1fr; }
+    .tile-pair .cover { flex-basis: 9rem; width: 9rem; height: 9rem; }
+    .tile--stack { padding: var(--s-lg) var(--s-md) var(--s-xl); }
+    .stack-logos { grid-template-columns: repeat(9, 1.5rem); gap: var(--s-sm); }
+  }
+  .foot { margin-top: var(--s-xl); }
+  .foot ul { display: flex; flex-wrap: wrap; gap: var(--s-xs) var(--s-lg); font-size: var(--fs-small); color: var(--fg); }
+  .foot a:hover { opacity: 0.8; }
+  .lang { color: var(--muted); }
+
+  .card {
+    position: fixed;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-xs);
+    width: min(18rem, calc(100vw - 1rem));
+    padding: var(--s-md);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--bg);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+    font-size: var(--fs-small);
+    opacity: 0;
+    transform: translateY(var(--card-from, -4px));
+    transition: opacity var(--d1) var(--ease-out), transform var(--d1) var(--ease-out);
+    pointer-events: none;
+  }
+  .card[hidden] { display: none; }
+  .card.is-open { opacity: 1; transform: none; }
+  .card-head { display: flex; align-items: center; gap: var(--s-sm); }
+  .card-logo { --logo-invert: invert(0); width: 1rem; height: 1rem; object-fit: contain; filter: var(--logo-invert); }
+  .card-logo--wide { width: auto; height: 1.5rem; border-radius: var(--r-sm); }
+  .card-logo--wide.card-logo--bare { height: 0.75rem; border-radius: 0; }
+  .card-logo--dark { display: none; }
+  :global(:root[data-theme='dark']) .card-logo--light { display: none; }
+  :global(:root[data-theme='dark']) .card-logo--dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .card-logo--light { display: none; }
+    :global(:root:not([data-theme='light'])) .card-logo--dark { display: block; }
+  }
+  .card-name { color: var(--fg); font-weight: 500; }
+  .card-about { color: var(--fg2); line-height: 1.5; }
+  .card-detail { color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) {
+    .card { transform: none; transition: opacity var(--d1) var(--ease-out); }
+    .tile, .tile:hover { transform: none; }
+    .tile:active { transform: none; }
+    .egg-button:active, .egg-bubble { transform: none; }
+    .fold::details-content,
+    .fold[open]::details-content { transition: opacity var(--d2) var(--ease-out), content-visibility var(--d2) allow-discrete; }
+  }
+</style>

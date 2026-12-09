@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostList from '../../../components/PostList.astro';
+import { postsIn, tagsIn } from '../../../lib/collections';
+import { tagPath, tagSegment } from '../../../lib/content';
+import { langs, t, type Lang } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of langs) {
+    const posts = await postsIn(lang);
+    for (const { tag } of await tagsIn(lang)) {
+      paths.push({
+        params: { lang, tag: tagSegment(tag) },
+        props: { tag, posts: posts.filter((post) => post.data.tags.includes(tag)) },
+      });
+    }
+  }
+  return paths;
+}
+
+const { tag, posts } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const translate = t(lang);
+---
+
+<BaseLayout lang={lang} title={`${tag} — Acidiney Dias`} description={translate('tag.description', { tag })} path={tagPath(lang, tag)} alternates={{ [lang]: tagPath(lang, tag) }} noindex>
+  <header class="page-intro">
+    <p class="micro"><a href={`/${lang}/tags/`}>{translate('tags.title')}</a> /</p>
+    <h1 class="page-title">{tag}</h1>
+    <p class="page-lead">{translate(posts.length === 1 ? 'tags.count.one' : 'tags.count.other', { count: posts.length })}</p>
+  </header>
+  <PostList posts={posts} />
+</BaseLayout>
