@@ -1,0 +1,26 @@
+[build]
+  command = "pnpm build"
+  publish = "dist"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../../packages/ui ../../pnpm-lock.yaml"
+
+[build.environment]
+  NODE_VERSION = "24.20.0"
+  PNPM_VERSION = "10.33.0"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[redirects]]
+  from = "/"
+  to = "/pt/"
+  status = 302
+  force = true
+  conditions = { Language = ["pt"] }
+
+[[redirects]]
+  from = "/"
+  to = "/en/"
+  status = 302
+  force = true

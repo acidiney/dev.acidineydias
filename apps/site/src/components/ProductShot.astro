@@ -1,0 +1,123 @@
+---
+import { Picture } from 'astro:assets';
+import type { Lang } from '../i18n/ui';
+import type { ProjectImage } from '../data/projects';
+import { projectImage, screenFallbackFormat, screenFormats, screenWidths } from '../data/projectImages';
+
+type Props = {
+  screen?: ProjectImage;
+  phone?: ProjectImage;
+  phones?: [ProjectImage, ProjectImage];
+  accent: string;
+  lang: Lang;
+  layout: 'hero' | 'peek' | 'phones';
+  fill?: boolean;
+  decorative?: boolean;
+  priority?: boolean;
+  sizes: string;
+  transitionName?: string;
+};
+
+const { screen, phone, phones, accent, lang, layout, fill = false, decorative = false, priority = false, sizes, transitionName } = Astro.props;
+const altFor = (image: ProjectImage) => (decorative ? '' : image.alt[lang]);
+const loading = priority ? 'eager' : 'lazy';
+---
+
+<div
+  class:list={['product', `product--${layout}`, { 'product--fill': fill }]}
+  style={`--product-accent: ${accent};${transitionName ? ` view-transition-name: ${transitionName};` : ''}`}
+  aria-hidden={decorative ? 'true' : undefined}
+>
+  {screen && (
+    <Picture
+      class="product-screen"
+      src={projectImage(screen.file)}
+      alt={altFor(screen)}
+      formats={[...screenFormats]}
+      fallbackFormat={screenFallbackFormat}
+      widths={screenWidths}
+      sizes={sizes}
+      loading={loading}
+      fetchpriority={priority ? 'high' : undefined}
+    />
+  )}
+  {phones && layout === 'phones' && phones.map((phoneScreen, index) => (
+    <Picture
+      class:list={['product-phone', `product-phone--${index === 0 ? 'first' : 'second'}`]}
+      src={projectImage(phoneScreen.file)}
+      alt={altFor(phoneScreen)}
+      formats={[...screenFormats]}
+      fallbackFormat={screenFallbackFormat}
+      widths={[240, 320, 400, 600]}
+      sizes="(min-width: 50rem) 8rem, 19vw"
+      loading={loading}
+    />
+  ))}
+  {phone && layout === 'hero' && (
+    <Picture
+      class="product-phone"
+      src={projectImage(phone.file)}
+      alt={altFor(phone)}
+      formats={[...screenFormats]}
+      fallbackFormat={screenFallbackFormat}
+      widths={[240, 320, 400, 600]}
+      sizes="(min-width: 50rem) 8rem, 19vw"
+      loading={loading}
+    />
+  )}
+</div>
+
+<style>
+  .product {
+    position: relative;
+    overflow: hidden;
+    container-type: inline-size;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in oklch, var(--product-accent) 38%, transparent), transparent 62%),
+      radial-gradient(90% 80% at 0% 100%, color-mix(in oklch, var(--product-accent) 18%, transparent), transparent 70%),
+      color-mix(in oklch, var(--product-accent) 8%, var(--tile));
+  }
+  .product--peek { aspect-ratio: 4 / 3; border-radius: var(--r-md); }
+  .product--phones { aspect-ratio: 16 / 9; border-radius: var(--r-md); }
+  .product--fill { position: absolute; inset: 0; aspect-ratio: auto; border: 0; border-radius: 0; }
+
+  .product-screen,
+  .product-phone {
+    position: absolute;
+    display: block;
+    height: auto;
+    max-width: none;
+  }
+  .product-screen {
+    left: 7%;
+    top: 9%;
+    width: 82%;
+    border-radius: clamp(0.25rem, 1.1cqi, 0.75rem);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.06),
+      0 1.2cqi 2.4cqi rgb(0 0 0 / 0.18),
+      0 4cqi 9cqi rgb(0 0 0 / 0.28);
+  }
+  .product--peek .product-screen {
+    left: 9%;
+    top: 11%;
+    width: 128%;
+    border-radius: clamp(0.25rem, 1.6cqi, 0.75rem);
+  }
+  .product-phone {
+    right: 5%;
+    top: 22%;
+    width: 19%;
+    border: 0.7cqi solid #0b0b0c;
+    border-radius: 3.2cqi;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 2cqi 5cqi rgb(0 0 0 / 0.35);
+  }
+  .product--phones .product-phone { width: 20%; right: auto; }
+  .product--phones .product-phone--first { left: 28%; top: 10%; }
+  .product--phones .product-phone--second { left: 52%; top: 20%; }
+</style>

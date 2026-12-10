@@ -1,0 +1,22 @@
+{
+  "name": "@acidiney/site",
+  "private": true,
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/verify-seo.mjs",
+    "preview": "astro preview",
+    "astro": "astro",
+    "verify:seo": "node scripts/verify-seo.mjs"
+  },
+  "dependencies": {
+    "@acidiney/ui": "workspace:*",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6"
+  }
+}

@@ -1,0 +1,63 @@
+---
+import '@acidiney/ui/base.css';
+import ThemeHead from '@acidiney/ui/ThemeHead.astro';
+import { metaDescription } from '@acidiney/ui/seo';
+import { person } from '../data/profile';
+import { langs, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path?: string;
+  type?: 'website' | 'profile';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const previewImage = { src: '/og/acidiney-dias.jpg', width: 460, height: 460, alt: person.name };
+const openGraphLocales = { en: 'en_GB', pt: 'pt_PT' } as const;
+
+const { lang, title, description, path = '', type = 'website', noindex = false, jsonLd } = Astro.props;
+const site = Astro.site!;
+const canonical = new URL(`/${lang}/${path}`, site).href;
+const searchDescription = metaDescription(description);
+const otherLanguages = langs.filter((alternate) => alternate !== lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <ThemeHead />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={searchDescription} />
+    <meta name="author" content={person.name} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && langs.map((alternate) => <link rel="alternate" hreflang={alternate} href={new URL(`/${alternate}/${path}`, site).href} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={new URL(`/en/${path}`, site).href} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={searchDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={person.name} />
+    <meta property="og:image" content={new URL(previewImage.src, site).href} />
+    <meta property="og:image:width" content={String(previewImage.width)} />
+    <meta property="og:image:height" content={String(previewImage.height)} />
+    <meta property="og:image:alt" content={previewImage.alt} />
+    <meta property="og:locale" content={openGraphLocales[lang]} />
+    {otherLanguages.map((alternate) => <meta property="og:locale:alternate" content={openGraphLocales[alternate]} />)}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:image:alt" content={previewImage.alt} />
+    <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

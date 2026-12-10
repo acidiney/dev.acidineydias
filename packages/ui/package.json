@@ -1,0 +1,22 @@
+{
+  "name": "@acidiney/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "src"
+  ],
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./base.css": "./src/base.css",
+    "./ThemeHead.astro": "./src/ThemeHead.astro",
+    "./ThemeSwitch.astro": "./src/ThemeSwitch.astro",
+    "./theme": "./src/theme.ts",
+    "./posts": "./src/posts.ts",
+    "./seo": "./src/seo.ts",
+    "./dates": "./src/dates.ts"
+  },
+  "peerDependencies": {
+    "astro": ">=7"
+  }
+}

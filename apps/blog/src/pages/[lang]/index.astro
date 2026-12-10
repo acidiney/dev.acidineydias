@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { postsIn } from '../../lib/collections';
+import { langs, other, t, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const translate = t(lang);
+const posts = await postsIn(lang);
+const alternates = Object.fromEntries(langs.map((alternate) => [alternate, `/${alternate}/`]));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: translate('meta.title'),
+  description: translate('meta.description'),
+  inLanguage: lang,
+  url: new URL(`/${lang}/`, Astro.site).href,
+  author: { '@type': 'Person', name: 'Acidiney Dias', url: 'https://acidineydias.dev' },
+};
+---
+
+<BaseLayout lang={lang} title={translate('meta.title')} description={translate('meta.description')} path={`/${lang}/`} alternates={alternates} jsonLd={jsonLd}>
+  <header class="page-intro">
+    <h1 class="page-title">{translate('index.title')}</h1>
+    <p class="page-lead">{translate('index.description')}</p>
+  </header>
+
+  {posts.length > 0 ? (
+    <PostList posts={posts} />
+  ) : (
+    <p class="empty">
+      {translate('index.empty')} <a href={`/${other(lang)}/`} hreflang={other(lang)}>{translate('index.otherLanguage')} →</a>
+    </p>
+  )}
+
+</BaseLayout>
+
+<style>
+  .empty { color: var(--muted); }
+  .empty a { color: var(--accent); }
+</style>

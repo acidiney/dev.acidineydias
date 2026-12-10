@@ -1,0 +1,176 @@
+---
+import SectionPage from '../../../layouts/SectionPage.astro';
+import ProductShot from '../../../components/ProductShot.astro';
+import { screenPreload } from '../../../data/projectImages';
+import { langs, t, type Lang } from '../../../i18n/ui';
+import { person, projects } from '../../../data/profile';
+
+export function getStaticPaths() {
+  return langs.flatMap((lang) =>
+    projects.map((project, index) => ({
+      params: { lang, slug: project.slug },
+      props: { project, nextProject: projects[(index + 1) % projects.length] },
+    })),
+  );
+}
+
+const { project, nextProject } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const translate = t(lang);
+const projectsHref = `/${lang}/projects/`;
+const heroSizes = '(min-width: 72.5rem) 42rem, (min-width: 50rem) 58vw, 82vw';
+const heroPreload = project.cover && (await screenPreload(project.cover.file, heroSizes));
+const story = project.story?.[lang];
+const pitch = story?.pitch ?? translate('project.pitch');
+const problem = story?.problem ?? [translate('project.problemText')];
+const built = story?.built ?? [translate('project.builtText')];
+const now = story?.now ?? [translate('project.nowText')];
+const linkHost = (address: string) => new URL(address).host;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: project.name,
+  description: pitch,
+  inLanguage: lang,
+  ...(project.links?.live && { url: project.links.live }),
+  ...(project.year && { dateCreated: String(project.year) }),
+  author: { '@type': 'Person', name: person.name, url: person.url },
+};
+---
+
+<SectionPage
+  lang={lang}
+  title={`${project.name} — ${person.name}`}
+  description={pitch}
+  path={`projects/${project.slug}/`}
+  backHref={projectsHref}
+  crumbs={[{ label: translate('projects.title'), href: projectsHref }, { label: project.name }]}
+  noindex={!project.published}
+  jsonLd={jsonLd}
+>
+  {heroPreload && <link slot="head" rel="preload" as="image" href={heroPreload.href} imagesrcset={heroPreload.srcset} imagesizes={heroPreload.sizes} type={heroPreload.type} fetchpriority="high" />}
+  <dl slot="aside" class="facts">
+    <div><dt class="label">{translate('project.type')}</dt><dd>{translate('project.typeValue')}</dd></div>
+    {project.year && <div><dt class="label">{translate('project.year')}</dt><dd>{project.year}</dd></div>}
+    <div><dt class="label">{translate('project.role')}</dt><dd>{translate('project.roleValue')}</dd></div>
+    {project.stack && <div><dt class="label">{translate('project.stack')}</dt><dd>{project.stack.join(', ')}</dd></div>}
+    {(project.links?.live || project.links?.source) && (
+      <div>
+        <dt class="label">{translate('project.links')}</dt>
+        <dd class="links">
+          {project.links.live && <a href={project.links.live}>{linkHost(project.links.live)}<span aria-hidden="true"> ↗</span><span class="sr"> {translate('external')}</span></a>}
+          {project.links.source && <a href={project.links.source}>{translate('project.source')}<span aria-hidden="true"> ↗</span><span class="sr"> {translate('external')}</span></a>}
+        </dd>
+      </div>
+    )}
+  </dl>
+
+  {project.cover ? (
+    <div class="media-product">
+      <ProductShot screen={project.cover} phone={project.phone} accent={project.accent ?? '#888888'} lang={lang} layout="hero" priority sizes={heroSizes} transitionName={project.slug} />
+    </div>
+  ) : (
+    <div class="media" style={`view-transition-name: ${project.slug}`} role="img" aria-label={`${project.name} — ${translate('project.demo')}`}></div>
+  )}
+
+  <div class="sub intro">
+    <h1 class="s-head title">{project.name}</h1>
+    <p class="s-body pitch">{pitch}</p>
+  </div>
+
+  <section class="sub block" aria-labelledby="h-problem">
+    <h2 id="h-problem" class="s-head">{translate('project.problem')}</h2>
+    <div class="s-body">{problem.map((paragraph) => <p>{paragraph}</p>)}</div>
+  </section>
+
+  <section class="sub block" aria-labelledby="h-built">
+    <h2 id="h-built" class="s-head">{translate('project.built')}</h2>
+    <div class="s-body">
+      {built.map((paragraph) => <p>{paragraph}</p>)}
+      <div class="shots">
+        {project.gallery ? project.gallery.map((item) => (
+          <figure class="gallery-item">
+            <ProductShot screen={item.screen} phones={item.phones} accent={project.accent ?? '#888888'} lang={lang} layout={item.phones ? 'phones' : 'peek'} sizes="(min-width: 72.5rem) 21rem, (min-width: 50rem) 29vw, 62vw" />
+            <figcaption class="gallery-caption">{item.caption[lang]}</figcaption>
+          </figure>
+        )) : (
+          <>
+            <div class="shot" aria-hidden="true"></div>
+            <div class="shot" aria-hidden="true"></div>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="sub block block--last" aria-labelledby="h-now">
+    <h2 id="h-now" class="s-head">{translate('project.now')}</h2>
+    <div class="s-body">{now.map((paragraph) => <p>{paragraph}</p>)}</div>
+  </section>
+
+  <nav aria-label={translate('project.next')}>
+    <a class="next" href={`/${lang}/projects/${nextProject.slug}/`}>
+      <span>
+        <span class="label next-label">{translate('project.next')}</span>
+        <span class="next-name">{nextProject.name}</span>
+      </span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</SectionPage>
+
+<style>
+  .facts { display: flex; flex-direction: column; gap: var(--s-base); margin: 0; }
+  .facts dt { margin-bottom: var(--s-2xs); }
+  .facts dd { margin: 0; color: var(--fg); }
+  .links { display: flex; flex-direction: column; }
+  .links a { color: var(--accent); }
+
+  .media {
+    aspect-ratio: 16 / 9;
+    margin-bottom: var(--s-2xl);
+    border-radius: var(--r-lg);
+    background: var(--tile);
+    border: 1px solid var(--line);
+  }
+
+  .sub {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: var(--s-md) var(--gutter);
+  }
+  .s-head { grid-column: span 3; font-size: var(--fs-body); font-weight: 500; color: var(--fg); }
+  .s-body { grid-column: span 6; }
+  .title { font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: -0.015em; }
+  .pitch { color: var(--fg); }
+  .intro { padding-bottom: var(--s-2xl); border-bottom: 1px solid var(--line); }
+  .block { padding: var(--s-2xl) 0; border-bottom: 1px solid var(--line); }
+  .block--last { border-bottom: 0; }
+
+  .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-lg) var(--gutter); margin-top: var(--s-lg); }
+  .shot { aspect-ratio: 4 / 3; border-radius: var(--r-md); background: var(--tile); border: 1px solid var(--line); }
+  .media-product { margin-bottom: var(--s-2xl); }
+  .gallery-item { margin: 0; }
+  .gallery-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .gallery-caption { margin-top: var(--s-sm); font-size: var(--fs-small); color: var(--muted); }
+  .s-body p + p { margin-top: var(--s-base); }
+
+  .next {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-base);
+    margin-top: var(--s-base);
+    padding: var(--s-base) var(--s-lg);
+    border-radius: var(--r-lg);
+    background: var(--tile);
+    border: 1px solid var(--line);
+    color: var(--fg);
+  }
+  .next-label { display: block; }
+
+  @container (max-width: 48rem) {
+    .s-head, .s-body { grid-column: 1 / -1; }
+  }
+</style>

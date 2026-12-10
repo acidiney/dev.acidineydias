@@ -1,0 +1,81 @@
+[build]
+  command = "pnpm build"
+  publish = "dist"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../../packages/ui ../../pnpm-lock.yaml"
+
+[build.environment]
+  NODE_VERSION = "24.20.0"
+  PNPM_VERSION = "10.33.0"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[redirects]]
+  from = "/"
+  to = "/pt/"
+  status = 302
+  force = true
+  conditions = {Language = ["pt"]}
+
+[[redirects]]
+  from = "/"
+  to = "/en/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/blog/"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/blog/page/:page/"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/blog/tags/"
+  to = "/pt/tags/"
+  status = 301
+
+[[redirects]]
+  from = "/poems/"
+  to = "/pt/poems/"
+  status = 301
+
+[[redirects]]
+  from = "/poems/rss.xml"
+  to = "/pt/poems/rss.xml"
+  status = 301
+
+[[redirects]]
+  from = "/blog/rss.xml"
+  to = "/pt/rss.xml"
+  status = 301
+
+[[redirects]]
+  from = "/rss.xml"
+  to = "/pt/rss.xml"
+  status = 301
+
+[[redirects]]
+  from = "/feed.atom"
+  to = "/pt/rss.xml"
+  status = 301
+
+[[redirects]]
+  from = "/feed.json"
+  to = "/pt/rss.xml"
+  status = 301
+
+[[redirects]]
+  from = "/tag/UI/UX/"
+  to = "/pt/tags/ui-ux/"
+  status = 301
+
+[[redirects]]
+  from = "/tag/:tag/"
+  to = "/blog/tags/:tag/"
+  status = 301

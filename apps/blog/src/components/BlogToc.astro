@@ -1,0 +1,113 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  headings: MarkdownHeading[];
+}
+
+const { lang, headings } = Astro.props;
+const translate = t(lang);
+const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{items.length > 0 && (
+  <aside class="c-aside">
+    <details class="toc" data-testid="blog-toc" open data-toc>
+      <summary class="label">{translate('article.toc')}</summary>
+      <nav aria-label={translate('article.toc')}>
+        <ol>
+          {items.map((heading) => (
+            <li class:list={[{ 'toc-sub': heading.depth === 3 }]}>
+              <a href={`#${heading.slug}`} data-toc-link>{heading.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  </aside>
+)}
+
+<script is:inline>
+  (() => {
+    const toc = document.querySelector('[data-toc]');
+    if (!toc) return;
+    const narrow = matchMedia('(max-width: 64rem)');
+    const syncOpenState = () => (toc.open = !narrow.matches);
+    syncOpenState();
+    narrow.addEventListener('change', syncOpenState);
+
+    const links = [...toc.querySelectorAll('[data-toc-link]')];
+    let sections = [];
+    let frame = 0;
+    const markCurrent = () => {
+      frame = 0;
+      const threshold = innerHeight * 0.25;
+      let current = sections[0];
+      for (const section of sections) if (section.heading.getBoundingClientRect().top <= threshold) current = section;
+      for (const section of sections) {
+        if (section === current) section.link.setAttribute('aria-current', 'location');
+        else section.link.removeAttribute('aria-current');
+      }
+    };
+    const trackReading = () => {
+      sections = links
+        .map((link) => ({ link, heading: document.getElementById(decodeURIComponent(link.hash.slice(1))) }))
+        .filter((entry) => entry.heading);
+      if (!sections.length) return;
+      addEventListener('scroll', () => (frame ||= requestAnimationFrame(markCurrent)), { passive: true });
+      markCurrent();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', trackReading, { once: true });
+    else trackReading();
+  })();
+</script>
+
+<style>
+  aside { position: relative; }
+  .toc {
+    position: sticky;
+    top: var(--s-xl);
+    max-height: calc(100dvh - 2 * var(--s-xl));
+    overflow-y: auto;
+    font-size: var(--fs-small);
+    line-height: var(--lh-compact);
+  }
+  summary {
+    list-style: none;
+    margin-bottom: var(--s-md);
+    pointer-events: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  ol { display: flex; flex-direction: column; gap: var(--s-sm); border-left: 1px solid var(--line); }
+  li { margin-left: -1px; padding-left: var(--s-md); border-left: 1px solid transparent; }
+  .toc-sub { padding-left: var(--s-lg); }
+  a { color: var(--muted); }
+  a:hover { color: var(--fg); }
+  li:has([aria-current]) { border-left-color: var(--fg); }
+  a[aria-current] { color: var(--fg); }
+
+  @container (max-width: 64rem) {
+    .toc {
+      position: static;
+      max-height: none;
+      padding: var(--s-md) var(--s-base);
+      border-radius: var(--r-lg);
+      border: 1px solid var(--line);
+      background: var(--tile);
+    }
+    summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 28px;
+      margin: 0;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    summary::after { content: '+'; font-size: var(--fs-body); }
+    .toc[open] summary { margin-bottom: var(--s-md); }
+    .toc[open] summary::after { content: '−'; }
+  }
+</style>

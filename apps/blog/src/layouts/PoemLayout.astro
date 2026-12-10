@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import { poemPath, shortDate } from '../lib/content';
+
+interface Props {
+  poem: CollectionEntry<'poems'>;
+}
+
+const { poem } = Astro.props;
+const lang = poem.data.language;
+---
+
+<BaseLayout lang={lang} title={`${poem.data.title} — Acidiney Dias`} description={poem.data.summary} path={poemPath(poem)} alternates={{ [lang]: poemPath(poem) }} type="article">
+  <article class="poem" data-testid="poem-post">
+    <header class="page-intro">
+      <p class="micro"><time datetime={poem.data.date.toISOString()}>{shortDate(poem.data.date, poem.data.language)}</time></p>
+      <h1 class="page-title">{poem.data.title}</h1>
+    </header>
+    <hr class="rule" />
+    <div class="poem-body"><slot /></div>
+  </article>
+</BaseLayout>
+
+<style>
+  .poem-body { color: var(--fg); white-space: pre-line; line-height: 1.9; }
+</style>

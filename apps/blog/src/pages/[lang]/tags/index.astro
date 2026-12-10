@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { tagsIn } from '../../../lib/collections';
+import { tagPath } from '../../../lib/content';
+import { langs, t, type Lang } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const translate = t(lang);
+const tags = await tagsIn(lang);
+const alternates = Object.fromEntries(langs.map((alternate) => [alternate, `/${alternate}/tags/`]));
+---
+
+<BaseLayout lang={lang} title={`${translate('tags.title')} — Acidiney Dias`} description={translate('tags.description')} path={`/${lang}/tags/`} alternates={alternates}>
+  <header class="page-intro">
+    <h1 class="page-title">{translate('tags.title')}</h1>
+    <p class="page-lead">{translate('tags.description')}</p>
+  </header>
+  <ul class="pills" data-testid="tag-list">
+    {tags.map(({ tag, count }) => (
+      <li>
+        <a href={tagPath(lang, tag)}>
+          {tag}
+          <span class="sr">,</span>
+          <span class="micro">{translate(count === 1 ? 'tags.count.one' : 'tags.count.other', { count })}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

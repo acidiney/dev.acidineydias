@@ -1,0 +1,104 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import BlogToc from '../components/BlogToc.astro';
+import Newsletter from '../components/Newsletter.astro';
+import DisqusThread from '../components/DisqusThread.astro';
+import { ABOUT_ORIGIN, blogImage, blogPath, readingTimeMinutes, shortDate, tagPath, SITE } from '../lib/content';
+import { other, t } from '../i18n/ui';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  headings: MarkdownHeading[];
+  nextPost?: CollectionEntry<'blog'>;
+  translation?: CollectionEntry<'blog'>;
+}
+
+const { post, headings, nextPost, translation } = Astro.props;
+const lang = post.data.language;
+const translate = t(lang);
+const path = blogPath(post);
+const image = blogImage(post.id, post.data.featuredimg, post.data.featuredimgWidth, post.data.featuredimgHeight, post.data.translation);
+const readingMinutes = readingTimeMinutes(post.body ?? '');
+const alternates = { [lang]: path, ...(translation && { [other(lang)]: blogPath(translation) }) };
+
+const articleUrl = new URL(path, SITE).href;
+const socialImage = { src: image.src, width: image.width, height: image.height, alt: post.data.title };
+const article = { publishedTime: post.data.date, author: post.data.author, tags: post.data.tags };
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.summary,
+  datePublished: post.data.date.toISOString(),
+  dateModified: post.data.date.toISOString(),
+  inLanguage: lang,
+  url: articleUrl,
+  mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
+  image: { '@type': 'ImageObject', url: new URL(image.src, SITE).href, width: image.width, height: image.height },
+  keywords: post.data.tags.join(', '),
+  wordCount: (post.body ?? '').split(/\s+/).filter(Boolean).length,
+  author: { '@type': 'Person', name: post.data.author, url: ABOUT_ORIGIN },
+  publisher: { '@type': 'Person', name: 'Acidiney Dias', url: ABOUT_ORIGIN },
+  isPartOf: { '@type': 'Blog', name: 'Acidiney Dias', url: new URL(`/${lang}/`, SITE).href },
+  ...(translation && { workTranslation: { '@type': 'BlogPosting', url: new URL(blogPath(translation), SITE).href, inLanguage: other(lang) } }),
+};
+---
+
+<BaseLayout lang={lang} title={`${post.data.title} — Acidiney Dias`} description={post.data.summary} path={path} alternates={alternates} type="article" image={socialImage} article={article} jsonLd={jsonLd}>
+  <BlogToc slot="aside" lang={lang} headings={headings} />
+
+  <article data-testid="blog-post">
+    <header class="article-header">
+      <p class="micro article-meta">
+        <time datetime={post.data.date.toISOString()}>{shortDate(post.data.date, lang)}</time> · {translate('article.readingTime', { minutes: readingMinutes })}
+      </p>
+      <h1 class="page-title">{post.data.title}</h1>
+      <p class="page-lead">{post.data.summary}</p>
+      {translation && (
+        <p class="micro translation">
+          <a href={blogPath(translation)} hreflang={other(lang)} lang={other(lang)}>{translate('article.translation')} →</a>
+        </p>
+      )}
+    </header>
+
+    <hr class="rule" />
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <footer class="article-footer">
+      {post.data.tags.length > 0 && (
+        <ul class="pills" aria-label={translate('article.tags')}>
+          {post.data.tags.map((tag) => <li><a href={tagPath(lang, tag)}>{tag}</a></li>)}
+        </ul>
+      )}
+      {nextPost && (
+        <a class="card-link" href={blogPath(nextPost)} rel="next">
+          <span class="card-label">{translate('article.next')}</span>
+          <span class="card-title">{nextPost.data.title}</span>
+        </a>
+      )}
+      <Newsletter lang={lang} />
+      <DisqusThread lang={lang} legacyPath={post.data.legacyPath} legacyIdentifier={post.data.legacyIdentifier} title={post.data.title} />
+    </footer>
+  </article>
+</BaseLayout>
+
+<script>
+  import mediumZoom from 'medium-zoom';
+  const images = document.querySelectorAll<HTMLImageElement>('[data-testid="blog-post"] .prose img');
+  if (images.length) mediumZoom(images, { margin: 24 });
+</script>
+
+<style>
+  .article-header { margin-bottom: var(--s-xl); }
+  .article-meta { margin-bottom: var(--s-md); }
+  .translation { margin-top: var(--s-md); }
+  .translation a { color: var(--accent); }
+  .article-footer { display: flex; flex-direction: column; gap: var(--s-md); margin-top: var(--s-2xl); }
+  .article-footer > :global(.comments) { margin-top: var(--s-xl); }
+</style>

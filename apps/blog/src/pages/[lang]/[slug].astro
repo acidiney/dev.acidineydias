@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import BlogPostLayout from '../../layouts/BlogPostLayout.astro';
+import { postsIn } from '../../lib/collections';
+import { langs } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('blog');
+  const pathsByLanguage = await Promise.all(
+    langs.map(async (lang) => {
+      const posts = await postsIn(lang);
+      return posts.map((post, index) => ({
+        params: { lang, slug: post.id },
+        props: {
+          post,
+          nextPost: posts.length > 1 ? posts[(index + 1) % posts.length] : undefined,
+          translation: allPosts.find((candidate) => candidate.id === post.data.translation),
+        },
+      }));
+    }),
+  );
+  return pathsByLanguage.flat();
+}
+
+const { post, nextPost, translation } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<BlogPostLayout post={post} headings={headings} nextPost={nextPost} translation={translation}>
+  <Content />
+</BlogPostLayout>

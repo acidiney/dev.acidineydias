@@ -1,0 +1,53 @@
+---
+import { themeColors } from './theme';
+---
+
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content={themeColors.light} media="(prefers-color-scheme: light)" data-theme-color="light" />
+<meta name="theme-color" content={themeColors.dark} media="(prefers-color-scheme: dark)" data-theme-color="dark" />
+<script is:inline>
+  (() => {
+    const sharedDomain = 'acidineydias.dev';
+    const themes = ['light', 'dark'];
+
+    window.setThemeHints = (theme) => {
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="color-scheme"]').content = theme;
+      document.querySelectorAll('[data-theme-color]').forEach((meta) => {
+        meta.media = meta.dataset.themeColor === theme ? 'all' : 'not all';
+      });
+      document.dispatchEvent(new CustomEvent('themechange', { detail: theme }));
+    };
+
+    window.readSavedTheme = () => {
+      const cookieTheme = document.cookie.match(/(?:^|; )theme=(light|dark)(?:;|$)/)?.[1];
+      if (cookieTheme) return cookieTheme;
+      try {
+        const storedTheme = localStorage.getItem('theme');
+        return themes.includes(storedTheme) ? storedTheme : null;
+      } catch {
+        return null;
+      }
+    };
+
+    window.saveTheme = (theme) => {
+      const { hostname, protocol } = location;
+      const onSharedDomain = hostname === sharedDomain || hostname.endsWith(`.${sharedDomain}`);
+      const attributes = ['path=/', 'max-age=31536000', 'samesite=lax'];
+      if (onSharedDomain) attributes.push(`domain=${sharedDomain}`);
+      if (protocol === 'https:') attributes.push('secure');
+      document.cookie = `theme=${theme}; ${attributes.join('; ')}`;
+    };
+
+    const applySavedTheme = () => {
+      const savedTheme = window.readSavedTheme();
+      if (savedTheme && savedTheme !== document.documentElement.dataset.theme) window.setThemeHints(savedTheme);
+    };
+
+    applySavedTheme();
+    addEventListener('pageshow', applySavedTheme);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') applySavedTheme();
+    });
+  })();
+</script>
