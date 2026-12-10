@@ -53,7 +53,8 @@ const otherLanguages = langs.filter((alternate) => alternate !== lang);
     <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
-    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+    {!noindex && <link rel="alternate" type="text/markdown" href={`/${lang}/${path}index.md`} />}
+    <link rel="describedby" href="/llms.txt" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <slot name="head" />
   </head>

@@ -14,6 +14,7 @@ interface Props {
   description: string;
   path: string;
   alternates?: Partial<Record<Lang, string>>;
+  markdown?: string;
   type?: 'website' | 'article';
   image?: SocialImage;
   article?: ArticleFacts;
@@ -35,7 +36,7 @@ interface ArticleFacts {
 }
 
 const brandImage: SocialImage = { src: '/assets/img/acidiney-brand.jpg', width: 460, height: 460, alt: 'Acidiney Dias' };
-const { lang, title, description, path, alternates = {}, type = 'website', image = brandImage, article, noindex = false, jsonLd } = Astro.props;
+const { lang, title, description, path, alternates = {}, type = 'website', image = brandImage, article, noindex = false, jsonLd, markdown } = Astro.props;
 const searchDescription = metaDescription(description);
 const openGraphLocales = { en: 'en_GB', pt: 'pt_PT' } as const;
 const translatedLanguages = Object.keys(alternates).filter((alternateLang) => alternateLang !== lang) as Lang[];
@@ -81,7 +82,8 @@ const year = new Date().getUTCFullYear();
     <meta name="twitter:card" content={isWideImage ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:image:alt" content={image.alt} />
     <link rel="alternate" type="application/rss+xml" title={translate('meta.title')} href={`/${lang}/rss.xml`} />
-    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+    <link rel="describedby" href="/llms.txt" />
     <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />

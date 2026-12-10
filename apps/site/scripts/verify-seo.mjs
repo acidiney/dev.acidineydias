@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 const site = 'https://acidineydias.dev';
 const dist = join(process.cwd(), 'dist');
@@ -43,6 +43,23 @@ for (const file of htmlFilesIn(dist)) {
   if (description.startsWith('[')) problems.push(`${page} is indexable but its description is a placeholder`);
   if (firstMatch(html, /<link rel="canonical" href="([^"]*)"/) !== pageUrl) problems.push(`${page} canonical is not its own address`);
   if (!sitemapUrls.has(pageUrl)) problems.push(`${page} is indexable but missing from the sitemap`);
+  if (!existsSync(join(dist, dirname(page), 'index.md'))) problems.push(`${page} is indexable but has no Markdown version`);
+}
+
+const llms = read('llms.txt').split('\n');
+if (!/^# \S/.test(llms[0])) problems.push('llms.txt must start with an H1 title');
+if (!llms.some((line) => line.startsWith('> '))) problems.push('llms.txt has no summary blockquote');
+let inFileLists = false;
+for (const line of llms.slice(1)) {
+  if (line.startsWith('# ')) problems.push('llms.txt has more than one H1');
+  if (line.startsWith('## ')) {
+    inFileLists = true;
+    continue;
+  }
+  if (!inFileLists || !line.trim()) continue;
+  const link = line.match(/^- \[[^\]]+\]\(([^)\s]+)\)(?:: .+)?$/);
+  if (!link) problems.push(`llms.txt section line is not a "- [name](url): notes" entry: ${line}`);
+  else if (link[1].startsWith(`${site}/`) && !existsSync(join(dist, new URL(link[1]).pathname))) problems.push(`llms.txt links to ${link[1]}, which was not built`);
 }
 
 for (const url of sitemapUrls) {

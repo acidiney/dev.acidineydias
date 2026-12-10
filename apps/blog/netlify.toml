@@ -89,3 +89,9 @@
   from = "/en/*"
   to = "/en/404/"
   status = 404
+
+[[headers]]
+  for = "/*.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+    Link = "</llms.txt>; rel=\"describedby\""
