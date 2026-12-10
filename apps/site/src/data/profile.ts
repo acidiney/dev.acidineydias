@@ -42,8 +42,8 @@ export const companies = [
       pt: 'Grupo de consultoria em IT com equipas em vários países da Europa.',
     },
     detail: {
-      en: 'Senior Software Engineer since 2025, for Mercedes-Benz.',
-      pt: 'Engenheiro de Software Sénior desde 2025, para a Mercedes-Benz.',
+      en: 'Senior Software Engineer since 2025, on pre-sale tools for electric Mercedes-Benz cars.',
+      pt: 'Engenheiro de Software Sénior desde 2025, em ferramentas de pré-venda para os elétricos da Mercedes-Benz.',
     },
   },
   {
