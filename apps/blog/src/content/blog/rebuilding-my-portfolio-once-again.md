@@ -61,7 +61,11 @@ The site is also made to be read by machines, with an `llms.txt` at the root, st
 
 The rules live in the build. The portfolio build fails if any page has the wrong search tags or if the sitemap doesn't add up. The blog has unit tests, checks on what gets generated and browser tests, on desktop and phone. Those tests confirm, among other things, that each article is linked to its translation and that the old redirects exist.
 
-At the end, I measured. On a slow simulated phone, pages start showing in about 0.2 seconds, with nothing moving around while they load, and a blog article weighs under 20 KB on first load. Goal met. The measurement also showed that the weight was in what the reader didn't see. The logos in the company cards, which only show up on hover, were half the weight of the home page. The main image on the projects page loaded late, because it was marked as secondary. I've fixed both. Comments are still the biggest cost, about 800 KB once a reader reaches the end of an article. For now I accept it, because the comments hold the blog's history. But it's the next thing I want to solve.
+At the end, I measured. On a slow simulated phone, pages start showing in about 0.2 seconds, with nothing moving around while they load, and a blog article weighs under 20 KB on first load. Goal met.
+
+![Lighthouse report for the home page](/assets/img/portfolio-2026/lighthouse.webp)
+
+The measurement also showed that the weight was in what the reader didn't see. The logos in the company cards, which only show up on hover, were half the weight of the home page. The main image on the projects page loaded late, because it was marked as secondary. I've fixed both. Comments are still the biggest cost, about 800 KB once a reader reaches the end of an article. For now I accept it, because the comments hold the blog's history. But it's the next thing I want to solve.
 
 ![The new portfolio](/assets/img/portfolio-2026/depois.webp)
 

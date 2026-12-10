@@ -6,7 +6,7 @@ export const other = (lang: Lang): Lang => (lang === 'en' ? 'pt' : 'en');
 const en = {
   'meta.title': 'Acidiney Dias — Senior Software Engineer',
   'meta.description':
-    'Senior software engineer based in Portugal. Building software for Mercedes-Benz at Aubay, and my own products like TauView.',
+    'Senior software engineer based in Portugal. Building pre-sale tools for electric Mercedes-Benz cars at Aubay, and my own products like TauView.',
   'theme.label': 'Theme',
   'theme.light': 'Light theme',
   'theme.dark': 'Dark theme',
@@ -19,7 +19,7 @@ const en = {
   'home.hello': 'Hey there, I’m Acidiney Dias',
   'home.role': 'a senior software engineer based in Portugal',
   'home.bio1':
-    'By day I’m a senior engineer at {{aubay}}, building software for Mercedes-Benz. In between, I ship my own products, like {{tauview}}, and write about engineering, finance and life.',
+    'By day I’m a senior engineer at {{aubay}}, building the pre-sale tools that help people decide whether to buy an electric Mercedes-Benz. In between, I ship my own products, like {{tauview}}, and write about engineering, finance and life.',
   'home.bio2':
     'Before that I spent five years at {{itgest}}, building telecom systems that handle thousands of requests per second, and ETL pipelines that bring scattered data into one place.',
   'fold.more': 'more about me',
@@ -27,9 +27,9 @@ const en = {
   'fold.p1':
     'I started out in Luanda, young and ambitious, building {{paga-so}}<sup>1</sup>. It began in 2016 as a high-school project and is how I learned to code. I saw a lot of potential in it, so I kept building it in the years that followed.',
   'fold.p2':
-    'Later renamed {{kutena}}, it took me to LISPA<sup>2</sup> in late 2020. I closed the project in the end, but it showed me how real financial systems work, got me working with blockchain and made me discover my passion for personal finance. Looking back, it’s the project that brought me to where I am today.',
+    'Later renamed {{kutena}}, it took me to LISPA<sup>2</sup> in late 2020. I closed it in the end. That’s where I learned how real financial systems work, first worked with blockchain, and got hooked on personal finance.',
   'fold.p3': 'My first jobs were writing frontend code at {{kianda-stream}} and leading the frontend team at {{digital-factory}}. Today I work remotely from Portugal.',
-  'fold.p4': 'Outside work, I’m the <span class="chip chip--amber">father</span> of an incredible kid, curious and always happy, and the husband of the most beautiful and supportive wife in the world.',
+  'fold.p4': 'Outside work, I’m the <span class="chip chip--amber">father</span> of an incredible kid, curious and lively, and the husband of a woman I admire every day, and my biggest supporter.',
   'fold.p5': 'If you read this far, we’d probably get along. Say hi<sup>3</sup>.',
   'fold.n1': 'A payment gateway, started in 2016.',
   'fold.n2': 'The Banco Nacional de Angola’s incubator for fintechs.',
@@ -100,7 +100,7 @@ export type Key = keyof typeof en;
 const pt: Record<Key, string> = {
   'meta.title': 'Acidiney Dias — Engenheiro de Software Sénior',
   'meta.description':
-    'Engenheiro de software sénior em Portugal. Desenvolvo software para a Mercedes-Benz na Aubay e os meus próprios produtos, como o TauView.',
+    'Engenheiro de software sénior em Portugal. Na Aubay, faço ferramentas de pré-venda para os elétricos da Mercedes-Benz. E lanço produtos meus, como o TauView.',
   'theme.label': 'Tema',
   'theme.light': 'Tema claro',
   'theme.dark': 'Tema escuro',
@@ -113,7 +113,7 @@ const pt: Record<Key, string> = {
   'home.hello': 'Olá, sou o Acidiney Dias',
   'home.role': 'engenheiro de software sénior a viver em Portugal',
   'home.bio1':
-    'Durante o dia sou engenheiro sénior na {{aubay}}, a desenvolver software para a Mercedes-Benz. Nos intervalos, lanço os meus próprios produtos, como o {{tauview}}, e escrevo sobre engenharia, finanças e vida.',
+    'Durante o dia sou engenheiro sénior na {{aubay}}, a desenvolver as ferramentas de pré-venda que ajudam as pessoas a decidir se compram um Mercedes-Benz elétrico. Nos intervalos, lanço os meus próprios produtos, como o {{tauview}}, e escrevo sobre engenharia, finanças e vida.',
   'home.bio2':
     'Antes disso passei cinco anos na {{itgest}}, a construir sistemas de telecomunicações que aguentam milhares de pedidos por segundo e pipelines de ETL que juntam dados dispersos num só lugar.',
   'fold.more': 'mais sobre mim',
@@ -121,9 +121,9 @@ const pt: Record<Key, string> = {
   'fold.p1':
     'Comecei em Luanda, jovem e ambicioso, a construir o {{paga-so}}<sup>1</sup>. Começou em 2016 como um projeto do secundário e foi com ele que aprendi a programar. Vi muito potencial no projeto, por isso continuei a desenvolvê-lo nos anos seguintes.',
   'fold.p2':
-    'Mais tarde rebatizado {{kutena}}, levou-me ao LISPA<sup>2</sup> no final de 2020. Acabei por fechar o projeto, mas mostrou-me como funcionam os sistemas financeiros reais, pôs-me a trabalhar com blockchain e fez-me descobrir a minha paixão por finanças pessoais. Olhando para trás, foi o projeto que me trouxe até onde estou hoje.',
+    'Mais tarde rebatizado {{kutena}}, levou-me ao LISPA<sup>2</sup> no final de 2020. Acabei por fechá-lo. Foi aí que aprendi como funcionam os sistemas financeiros reais, trabalhei pela primeira vez com blockchain e ganhei o gosto por finanças pessoais.',
   'fold.p3': 'Os meus primeiros empregos foram a escrever código frontend na {{kianda-stream}} e a liderar a equipa de frontend na {{digital-factory}}. Hoje trabalho remotamente a partir de Portugal.',
-  'fold.p4': 'Fora do trabalho, sou <span class="chip chip--amber">pai</span> de uma criança incrível, curiosa e sempre feliz, e marido da mulher mais bonita e que mais me apoia no mundo.',
+  'fold.p4': 'Fora do trabalho, sou <span class="chip chip--amber">pai</span> de uma criança incrível, curiosa e animada, e marido de uma mulher que admiro todos os dias e que é quem mais me apoia.',
   'fold.p5': 'Se leste até aqui, provavelmente damo-nos bem. Diz olá<sup>3</sup>.',
   'fold.n1': 'Um gateway de pagamentos, criado em 2016.',
   'fold.n2': 'A incubadora de fintechs do Banco Nacional de Angola.',

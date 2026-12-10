@@ -61,7 +61,11 @@ O site também foi feito para ser lido por máquinas, com um `llms.txt` na raiz,
 
 As regras ficaram no build. O build do portfolio falha se alguma página tiver as etiquetas de pesquisa erradas ou se o sitemap não bater certo. O blog tem testes unitários, verificações do que é gerado e testes no browser, em desktop e telemóvel. Esses testes confirmam, entre outras coisas, que cada artigo está ligado à sua tradução e que os redirecionamentos antigos existem.
 
-No fim, medi. Num telemóvel lento simulado, as páginas começam a aparecer em cerca de 0,2 segundos, sem nada a mudar de lugar enquanto carregam, e um artigo do blog pesa menos de 20 KB no primeiro carregamento. Objetivo cumprido. A medição mostrou também que o peso estava no que o leitor não via. Os logos dos cartões das empresas, que só aparecem ao passar o rato, eram metade do peso da página inicial. A imagem principal da página de projetos carregava tarde, por estar marcada como secundária. Já corrigi as duas coisas. Os comentários continuam a ser o maior custo, cerca de 800 KB quando o leitor chega ao fim de um artigo. Por agora aceito-o, porque são os comentários que guardam a história do blog. Mas é a próxima coisa que quero resolver.
+No fim, medi. Num telemóvel lento simulado, as páginas começam a aparecer em cerca de 0,2 segundos, sem nada a mudar de lugar enquanto carregam, e um artigo do blog pesa menos de 20 KB no primeiro carregamento. Objetivo cumprido.
+
+![Relatório do Lighthouse da página inicial](/assets/img/portfolio-2026/lighthouse.webp)
+
+A medição mostrou também que o peso estava no que o leitor não via. Os logos dos cartões das empresas, que só aparecem ao passar o rato, eram metade do peso da página inicial. A imagem principal da página de projetos carregava tarde, por estar marcada como secundária. Já corrigi as duas coisas. Os comentários continuam a ser o maior custo, cerca de 800 KB quando o leitor chega ao fim de um artigo. Por agora aceito-o, porque são os comentários que guardam a história do blog. Mas é a próxima coisa que quero resolver.
 
 ![O novo portfolio](/assets/img/portfolio-2026/depois.webp)
 

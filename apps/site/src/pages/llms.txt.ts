@@ -11,7 +11,7 @@ export const GET: APIRoute = async ({ site }) => {
     : '- No articles yet.';
   const body = `# ${person.name}
 
-> ${person.jobTitle} based in ${person.location}. Building software for Mercedes-Benz at Aubay and shipping independent products. Contact: ${person.email}
+> ${person.jobTitle} based in ${person.location}. Building pre-sale tools for electric Mercedes-Benz cars at Aubay and shipping independent products. Contact: ${person.email}
 
 The site is in English (/en/) and Portuguese (/pt/). Articles are published in one language each and listed only in that language.
 
