@@ -172,8 +172,23 @@ test('feeds, article lists, llms.txt, sitemap and 404 are served', async ({ page
     expect(list.posts).toHaveLength(postsIn(language).length);
   }
 
-  const llms = await request.get('/llms.txt');
-  expect(await llms.text()).toContain('Articles in Português (/pt/)');
+  const llms = (await (await request.get('/llms.txt')).text()).split('\n');
+  expect(llms[0]).toMatch(/^# \S/);
+  expect(llms.some((line) => line.startsWith('> '))).toBe(true);
+  const firstSection = llms.findIndex((line) => line.startsWith('## '));
+  expect(llms.slice(1, firstSection).filter((line) => /^#{1,2} /.test(line))).toEqual([]);
+  const entries = llms.slice(firstSection).filter((line) => line.trim() && !line.startsWith('## '));
+  for (const entry of entries) expect(entry).toMatch(/^- \[[^\]]+\]\(https:\/\/blog\.acidineydias\.dev\/(en|pt)\/[^)\s]+\/index\.md\): .+$/);
+  expect(entries).toHaveLength(postsIn('pt').length + postsIn('en').length);
+
+  const markdown = await request.get(`${portugueseArticle}index.md`);
+  expect(markdown.ok()).toBe(true);
+  const article = await markdown.text();
+  expect(article).toMatch(/^# .+\n\n> .+/);
+  expect(article).toContain(`Web page: https://blog.acidineydias.dev${portugueseArticle}`);
+  await page.goto(portugueseArticle);
+  await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', `${portugueseArticle}index.md`);
+  await expect(page.locator('link[rel="describedby"]')).toHaveAttribute('href', '/llms.txt');
   expect((await request.get('/sitemap-index.xml')).ok()).toBe(true);
 
   await page.goto('/404.html');

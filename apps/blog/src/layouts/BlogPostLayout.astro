@@ -47,7 +47,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout lang={lang} title={`${post.data.title} — Acidiney Dias`} description={post.data.summary} path={path} alternates={alternates} type="article" image={socialImage} article={article} jsonLd={jsonLd}>
+<BaseLayout lang={lang} title={`${post.data.title} — Acidiney Dias`} description={post.data.summary} path={path} alternates={alternates} type="article" markdown={`${path}index.md`} image={socialImage} article={article} jsonLd={jsonLd}>
   <BlogToc slot="aside" lang={lang} headings={headings} />
 
   <article data-testid="blog-post">
