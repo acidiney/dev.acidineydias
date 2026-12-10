@@ -2,7 +2,7 @@
 title: "Rebuilding my portfolio, once again"
 date: 2026-12-09T12:00:00.000+00:00
 author: Acidiney Dias
-summary: "In 2020 I wrote part 1 of how I rebuilt my portfolio, and part 2 never came. Six years later, I rebuilt everything again. In this article I explain why, what the goals were, the decisions I made along the way and the challenges that showed up."
+summary: "Six years after part 1, I rebuilt my portfolio and blog once again. In 2020 the question was which tool to use. This time it was what the site needs to do and what each decision costs."
 tags:
   - Portfolio
   - Astro
@@ -17,135 +17,56 @@ legacyPath: /2026/12/09/rebuilding-my-portfolio-once-again/
 translation: refazendo-o-portfolio-outra-vez
 ---
 
-> Hey, what's up?
+In May 2020 I wrote [Rebuilding my portfolio part 1](/en/rebuilding-my-portfolio-part-1/) and promised a second part I never wrote. Six years later I'm back on the subject with a different question. In 2020 I wanted to know which tool to use. Today I want to know what this site needs to do, and what it can stop doing.
 
-In 2020 I wrote an article called [Rebuilding my portfolio part 1](/en/rebuilding-my-portfolio-part-1/). At the end of it I promised that, depending on the feedback, I might write a second part.
-
-Well... part 2 never came 😂.
-
-Instead, six years later, here I am rebuilding the portfolio once again. So we can consider this article a kind of part 2, just a very late one.
-
-## Why rebuild it again?
-
-The old portfolio kept growing over the years. It started in Nuxt and kept getting new pages, an experience page, a technologies page, an open source projects page, a contact form, PWA, a store... and before I knew it, I had a whole application just to show who I am.
-
-And the blog? The blog lived in another repository, with another look, already in Astro. They were two sites that, from the outside, looked like they belonged to two different people.
+The old portfolio did a good job of what I wanted to show at the time. Where I had worked, the technologies I used, the open source projects I took part in, the articles I wrote.
 
 ![One of the old versions of the portfolio](/assets/img/portfolio-2026/antes.webp)
 
-But what bothered me the most wasn't the code. It was that the portfolio didn't present me well. Today what matters most to me are my projects, like [TauView](https://tauview.app), Hito and Fidibeki. And they were lost between a list of GitHub repositories and a technologies page.
+What changed was me, and what I want to show. I wanted something minimalist, that explained me right at the start. First who I am and what I do today, then the experience, and only then what I'm working on, like [TauView](https://tauview.app), [Hito](https://acidineydias.dev/en/projects/hito/) and [Fidibeki](https://acidineydias.dev/en/projects/fidibeki/). So the first decision was about the order of things, before any technical choice. Whatever didn't serve that order went.
 
-The idea was simple: present myself better. First who I am, then my experience, then what I build.
+That's where the requirements came from. Static HTML and as little JavaScript as possible. Measured contrast and full keyboard navigation. A layout designed for the phone from the start. A site that people and AI agents could read. One design for the portfolio and the blog. And a performance goal written down before starting, to load in under 300 milliseconds even on a slow phone. That number made me ask what each thing I wanted to add would cost.
 
-## What were the goals?
+I started with the design, in Claude Design, since I didn't have a very clear idea yet and wanted to try out as much as possible. The stack page went through three versions before landing on a simple list of tools with their logos. It was also in the design that I did the first accessibility review and fixed what failed.
 
-Before writing a single line of code, I wrote down the goals. And these were them:
+![The home page design, before any code existed, still with placeholders for the project videos](/assets/img/portfolio-2026/design-inicio.webp)
 
-- **Minimalism.** Fewer things on screen, more room for what matters.
-- **Responsiveness.** It has to work well on a phone, not just "fit" on a phone.
-- **Accessibility.** Contrast, keyboard navigation, screen readers.
-- **Performance.** As little JavaScript as possible. The goal was to load in under 30ms ( yes, I know, ambitious 😅 ).
-- **Agentic.** Today it's not only people who read our sites. AI tools read them too, so the site had to be easy for them to read as well.
-- **One design.** The blog is still a separate application, but it has to look exactly like the portfolio.
-- **Light and dark mode.** And the colors could stay the same.
+Besides the screens, the design left a specification in two parts. The first was a design system with the colors and their contrast measured in both themes, a short type scale, a spacing scale and a 12-column grid.
 
-## Starting with the design, not the code
+![The design system colors, with each one's contrast in light and dark mode](/assets/img/portfolio-2026/design-sistema.webp)
 
-This time I decided not to open the editor right away. I started with the design, in Claude Design, with a reference I liked a lot: [shahimim.com](https://www.shahimim.com/).
+The second was a record of every animation. Each one had its duration, its curve, its behavior when the system asks for less motion, and the code. With four durations and two curves decided up front, the site animates without any animation library, just CSS and the browser's own transitions.
 
-And I'm glad I started there, because that's where a lot of the decisions were made. The stack page, for example, went through several versions. The first one was too basic, without the charm of the reference. The second one got bloated... to the point where I said "forget it, I'll find a better reference" 😂. Until we got to a list of tools with each one's logo, and then yes, I loved it.
+![The animation board, starting with the theme switch](/assets/img/portfolio-2026/design-animacoes.webp)
 
-It was also in the design that I did the first accessibility check, before any code existed. Fixing contrast in a drawing is a lot cheaper than fixing it in production.
+For the implementation I left Nuxt and moved to Astro. The blog already used Astro, and since I wanted both with the same design, it made sense for them to share the same framework too. It helped that Astro generates static HTML and only sends JavaScript to the browser when a component asks for it. In exchange I lost single-page app navigation, and I made up for it with the browser's page transitions, which work with plain links and which browsers without support ignore. Today the home page HTML is about 11 KB compressed, with the CSS included and no JavaScript file to download.
 
-## The decisions
+In the architecture, I kept the portfolio and the blog separate. The blog has ads and comments, and the portfolio, where I present myself professionally, has neither. So they're still two applications, with independent deploys, in the same repository and with a shared design package. Each one only deploys when it changes, or when the shared package or the dependencies do.
 
-### Astro, and goodbye Nuxt
+That package wasn't in the original plan. With the blog already on the new design, I started noticing that the light mode background wasn't quite the same. Then the colors, then the fonts and spacing. Each application had its own copy of the values, and the copies kept drifting apart. I moved the values into a single package that both sites use.
 
-The blog was already in Astro, so the question was: does the whole plan fit in Astro? It did. Astro generates static HTML and only sends JavaScript to the browser when it's really needed, which was exactly what I wanted. So I removed Nuxt.
+The blog publishes its list of articles as JSON, with a version for the format. The portfolio reads that list at build time and, if the blog doesn't answer, the build carries on without that section. The price is that a new article only shows up on the portfolio after the portfolio's next build. I'm happy with that, because the portfolio no longer depends on the blog being up. The theme follows the same idea. It's saved in a cookie on the main domain, which both sites read, and not in each site's local storage, which another domain can't see.
 
-### Two applications, one repository
+I also decided that each reader only sees their own language. The two versions of an article are linked to each other and marked for search engines. Mixing languages in one list would be easier to build, and worse to read. The cost was translating the old articles, some from 2020.
 
-The blog has ads. The portfolio doesn't, and I don't want it to. That's why the two applications are still separate, each with its own deploy on Netlify, but now they live in the same repository:
+No old link could break. The blog had several address structures over the years, and there are links to those articles all over the internet. Today every old address redirects permanently to the new one, more than a hundred rules in total, and the old comments are still on the right articles.
 
-- `apps/site`, the portfolio
-- `apps/blog`, the blog
-- `packages/ui`, the shared design: colors, typography, spacing, the theme button
+A good part of the work was removing things. The open source section repeated what each project already points to on GitHub. The experience list shows the three most recent, and the rest is in the CV. The blog search didn't work, and I'd rather remove it than leave it broken. From the stack page I removed the tools I no longer use.
 
-So if I change a color, it changes in both. And if I only touch the blog, the portfolio doesn't even deploy.
-
-### The same theme on both domains
-
-If you pick dark mode on the portfolio and then open the blog, the blog also opens in dark mode. It sounds like a detail, but before, each site had its own preference. Now the choice is saved in a cookie shared between `acidineydias.dev` and `blog.acidineydias.dev`.
-
-### Each reader sees their own language
-
-I write in Portuguese and in English. If you're on the English version, you only see English articles, and vice versa. When an article exists in both languages, there's a button to switch from one to the other. That's also why I took the chance to translate the old articles into English.
-
-### Fewer sections
-
-Some things are gone:
-
-- **The open source section.** The projects already point to my GitHub, so it made no sense to have another section just for that.
-- **All the experience.** Now the home page shows only the last three, before the projects. Whoever wants more has the CV.
-- **The blog search.** It simply didn't work. Better not to have it than to have something broken.
-- **Tools I don't use anymore.** The stack page shows what I use today. In exchange it got a gaming section, with Steam and GeForce NOW 🎮.
-
-### Projects with context
-
-Each project now has its own page, with the problem, what I built and product images. And no loose screenshots: I used the captures I had to put together images that look like a product, with the computer and phone screens side by side.
+In their place came context. Each project has its own page, with the problem, what I built and product images. And each company I worked at has a card with a sentence about what it was, because a name like Kianda Stream says nothing to someone who never knew it.
 
 ![The TauView page on the new portfolio](/assets/img/portfolio-2026/projeto.webp)
 
-And when you hover over the companies I worked at, a card shows up with a bit of context about each one. Kianda Stream, for example, was an alternative to Spotify, but for African music. Without that context, the name alone doesn't say much.
+The site is also made to be read by machines, with an `llms.txt` at the root, structured data, a sitemap and the list of articles as JSON. If an assistant reads the site badly, it describes me badly.
 
-### Made to be read by machines
+The rules live in the build. The portfolio build fails if any page has the wrong search tags or if the sitemap doesn't add up. The blog has unit tests, checks on what gets generated and browser tests, on desktop and phone. Those tests confirm, among other things, that each article is linked to its translation and that the old redirects exist.
 
-Both sites have an `llms.txt`, a sitemap, links between the Portuguese and English versions and structured data. The blog also publishes its list of articles as JSON, and that's where the portfolio gets the latest article to show on the home page.
-
-## The challenges
-
-Not everything was pretty, of course.
-
-### The black screen in light mode
-
-Right at the start, in light mode, every time I changed pages the browser blinked black. Only in light mode. The reason? My system is in dark mode. While the next page was loading, before my choice was applied, the browser painted the system's default background, which in my case is dark. In dark mode the colors matched, so you never noticed it 😂. The fix was to read the saved theme right at the top of every page, before anything gets painted.
-
-### The blinking circle
-
-The theme switch animation starts behind the button, as a circle, and spreads across the page. I liked the animation, but during the transition I saw a circle blinking. The problem was that the circle only started a moment after the click, and if the browser painted in that gap, it showed the new theme on the whole page for one frame and then jumped back to a small circle. We moved the circle into CSS, so it starts from zero on the very first frame... and I took the chance to make it 1 second, which felt a lot nicer.
-
-### "Are you using the same tokens?"
-
-With the blog already on the new design, I started noticing that the light mode background didn't feel the same. Then the colors, then the fonts, then the spacing. Each application had its own copy of the values and they were slowly drifting apart. That's what gave birth to `packages/ui`: one place for the tokens, and both sites using them.
-
-### Fidibeki barely had any images
-
-For Fidibeki I barely had any screenshots. I had to dig up old code I still had locally, get it running and take the captures from there, with the help of an old Loom video to remember how things were. That's why the Hito and Fidibeki pages aren't published yet. I'd rather show them when they're good.
-
-### Logos, logos and more logos
-
-It sounds like the easiest part, but it wasn't. The logos for Valkey, AWS, VS Code, Axum were missing... some logos had a background and had to be cleaned up, others didn't look good in dark mode and had to be lightened.
-
-### Performance
-
-At the end I did a performance report, and a few things surprised me:
-
-- **The logos in the company cards were half the weight of the home page.** The cards only show up when you hover, but the logos were all downloaded right at the start, and they were a lot bigger than the size they're shown at.
-- **The most important image on the projects page loaded late.** It was set to load only when it appeared on screen, and since it was precisely the first thing on screen, the browser was waiting for nothing.
-- **The blog comments weigh about 50 times more than the article itself.** Disqus only loads when you reach the end of the article, but when it does, it's about 800 KB.
-
-The first two are already fixed.
-
-And the 30ms? Well... I didn't get there 😅. But on a slow, simulated phone, the page starts showing in about 0.2 seconds, with nothing jumping around while it loads, and a blog article weighs less than 20 KB on first load. For me, that's good.
-
-## And now?
+At the end, I measured. On a slow simulated phone, pages start showing in about 0.2 seconds, with nothing moving around while they load, and a blog article weighs under 20 KB on first load. Goal met. The measurement also showed that the weight was in what the reader didn't see. The logos in the company cards, which only show up on hover, were half the weight of the home page. The main image on the projects page loaded late, because it was marked as secondary. I've fixed both. Comments are still the biggest cost, about 800 KB once a reader reaches the end of an article. For now I accept it, because the comments hold the blog's history. But it's the next thing I want to solve.
 
 ![The new portfolio](/assets/img/portfolio-2026/depois.webp)
 
-Now I still need to finish the Hito and Fidibeki pages, and maybe record some demo videos for the projects.
+In 2020 I picked Nuxt for no special reason, just because I wanted to get to know it better. This time every choice had to justify its cost. The result is a smaller site, focused on what I want to show today.
 
-And write more. After all, the blog and the portfolio finally look like they belong to the same person.
+If you find something broken, or if you disagree with any of these decisions, leave it in the comments.
 
-If you find something broken, or if you have any idea, leave it in the comments. Oh, and there's an easter egg hidden on the site 👀.
-
-Thanks for reading!
+Thank you.
