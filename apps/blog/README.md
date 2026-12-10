@@ -1,11 +1,10 @@
 # blog.acidineydias.dev
 
-A static Astro publication with two deliberately separate collections: rich long-form articles and a quiet poems space. The site builds to `dist/`, creates its search index with Pagefind, and deploys to Netlify.
+A static Astro publication with two collections, articles and poems, in English and Portuguese. It shares its design with the personal site through `@acidiney/ui`, builds to `dist/`, and deploys to Netlify.
 
 ## Requirements
 
-- Node 25.9.0 (`.nvmrc`)
-- pnpm 10.33.0 (pinned in `package.json`)
+- Node 24 and pnpm 10.33.0 (pinned in the workspace root)
 
 ```sh
 pnpm install
@@ -23,10 +22,11 @@ pnpm test:e2e
 
 ## Content
 
-- Articles: `src/content/blog/*.md` → `/blog/:slug/`
-- Poems: `src/content/poems/*.md` → `/poems/:slug/`
+- Articles: `src/content/blog/*.md` → `/:lang/:slug/`
+- Poems: `src/content/poems/*.md` → `/:lang/poems/:slug/`
+- Per language: index `/:lang/`, topics `/:lang/tags/`, RSS `/:lang/rss.xml`, article list `/:lang/posts.json` (read by the personal site)
 
-Both collections are validated by `src/content.config.ts`. Articles require a featured-image source and dimensions; known articles use responsive optimized derivatives, while a new image safely falls back to its declared source. Poems have their own smaller contract and do not require blog legacy metadata or images. Content defaults to Portuguese and can declare `language: en`; Pagefind builds separate Portuguese and English indexes, and the site-wide search uses the current page language as its primary index and merges the other language regardless of where the search begins.
+Both collections are validated by `src/content.config.ts`. Articles require a featured-image source and dimensions; known articles use responsive optimized derivatives, while a new image safely falls back to its declared source. Poems have their own smaller contract and do not require blog legacy metadata or images. Content defaults to Portuguese and can declare `language: en`. Readers only see articles in the language of the URL. A translated pair links both ways with `translation: <slug>`. The root redirects to `/en/`, and `integrations/legacy-redirects.mjs` writes `_redirects` so every old `/blog/:slug/` and `/blog/tags/:tag/` address keeps working.
 
 Article frontmatter includes `legacyPath`, which keeps old URLs and Disqus page URLs stable. The one recoverable historical VuePress Disqus hash is stored as `legacyIdentifier` on `refazendo-meu-portfolio-parte-1.md`; all other old hash identifiers depended on an unrecoverable VuePress build path, so those threads fall back to the legacy canonical URL rather than a fabricated hash.
 
