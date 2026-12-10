@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ThemeSwitch from '@acidiney/ui/ThemeSwitch.astro';
+import avatar from '../assets/avatar.jpg';
+import { other, t, themeLabels, type Lang } from '../i18n/ui';
+import { person, social } from '../data/profile';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const translate = t(lang);
+---
+
+<Base lang={lang} title={translate('notFound.metaTitle')} description={translate('notFound.text')} path="404/" noindex>
+  <div class="wrap wrap--hero">
+    <div class="c-read">
+      <header class="top">
+        <a href={`/${lang}/`} aria-label={translate('notFound.home')}>
+          <Image src={avatar} alt="" width={60} height={60} densities={[1, 2]} class="avatar" loading="eager" />
+        </a>
+        <ThemeSwitch labels={themeLabels(lang)} />
+      </header>
+
+      <main id="main">
+        <h1 class="hello">
+          <span class="mono role">404</span><br />
+          <span>{translate('notFound.title')}</span>
+        </h1>
+        <p class="bio">{translate('notFound.text')}</p>
+        <p class="bio bio--last"><a class="home" href={`/${lang}/`}>{translate('notFound.home')} →</a></p>
+      </main>
+
+      <footer class="foot">
+        <ul>
+          <li><a href={`/${lang}/projects/`}>{translate('footer.projects')}</a></li>
+          <li><a href={`mailto:${person.email}`}>{person.email}</a></li>
+          {social.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+          <li><a href={`/${other(lang)}/`} lang={other(lang)} hreflang={other(lang)} class="lang">{other(lang).toUpperCase()}</a></li>
+        </ul>
+      </footer>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-base); margin-bottom: var(--s-xl); }
+  .avatar { display: block; width: 3.75rem; height: 3.75rem; border-radius: var(--r-lg); border: 1px solid var(--line); object-fit: cover; }
+  .hello { margin-bottom: var(--s-lg); font-size: var(--fs-body); font-weight: 400; line-height: var(--lh-body); color: var(--fg); }
+  .role { color: var(--muted); }
+  .bio { margin-bottom: var(--s-base); }
+  .bio--last { margin-bottom: var(--s-2xl); }
+  .home { color: var(--accent); }
+  .foot { margin-top: var(--s-xl); }
+  .foot ul { display: flex; flex-wrap: wrap; gap: var(--s-xs) var(--s-lg); padding: 0; list-style: none; font-size: var(--fs-small); color: var(--fg); }
+  .foot a:hover { opacity: 0.8; }
+  .lang { color: var(--muted); }
+</style>
