@@ -39,6 +39,7 @@ export const sitemapOptions = {
   filter: (page) => {
     const { pathname } = new URL(page);
     if (pathname === '/') return false;
+    if (/^\/(en|pt)\/404\/$/.test(pathname)) return false;
     if (/^\/(en|pt)\/tags\/[^/]+\/$/.test(pathname)) return false;
     const poemsIndex = pathname.match(/^\/(en|pt)\/poems\/$/);
     if (poemsIndex && !hasPoemsIn(poemsIndex[1])) return false;

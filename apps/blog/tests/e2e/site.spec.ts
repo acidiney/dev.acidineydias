@@ -175,5 +175,10 @@ test('feeds, article lists, llms.txt, sitemap and 404 are served', async ({ page
 
   await page.goto('/404.html');
   await expect(page.locator('h1')).toContainText('This page isn’t here');
-  await expect(page.locator('[lang="pt"] h2')).toContainText('Esta página não está aqui');
+  await expect(page.getByText('Esta página não está aqui')).toHaveCount(0);
+
+  await page.goto('/pt/404/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt');
+  await expect(page.locator('h1')).toContainText('Esta página não está aqui');
+  await expect(page.getByText('This page isn’t here')).toHaveCount(0);
 });
