@@ -25,7 +25,7 @@ const en = {
   'fold.more': 'more about me',
   'fold.less': 'fold it back',
   'fold.p1':
-    'I started out in Luanda, young and ambitious, building {{paga-so}}<sup>1</sup>. It began in 2016 as a high-school project and is how I learned to code. I saw a lot of potential in it, so I kept building it after my degree.',
+    'I started out in Luanda, young and ambitious, building {{paga-so}}<sup>1</sup>. It began in 2016 as a high-school project and is how I learned to code. I saw a lot of potential in it, so I kept building it in the years that followed.',
   'fold.p2':
     'Later renamed {{kutena}}, it took me to LISPA<sup>2</sup> in late 2020. I closed the project in the end, but it showed me how real financial systems work, got me working with blockchain and made me discover my passion for personal finance. Looking back, it’s the project that brought me to where I am today.',
   'fold.p3': 'My first jobs were writing frontend code at {{kianda-stream}} and leading the frontend team at {{digital-factory}}. Today I work remotely from Portugal.',
@@ -119,7 +119,7 @@ const pt: Record<Key, string> = {
   'fold.more': 'mais sobre mim',
   'fold.less': 'voltar a dobrar',
   'fold.p1':
-    'Comecei em Luanda, jovem e ambicioso, a construir o {{paga-so}}<sup>1</sup>. Começou em 2016 como um projeto do secundário e foi com ele que aprendi a programar. Vi muito potencial no projeto, por isso continuei a desenvolvê-lo depois da licenciatura.',
+    'Comecei em Luanda, jovem e ambicioso, a construir o {{paga-so}}<sup>1</sup>. Começou em 2016 como um projeto do secundário e foi com ele que aprendi a programar. Vi muito potencial no projeto, por isso continuei a desenvolvê-lo nos anos seguintes.',
   'fold.p2':
     'Mais tarde rebatizado {{kutena}}, levou-me ao LISPA<sup>2</sup> no final de 2020. Acabei por fechar o projeto, mas mostrou-me como funcionam os sistemas financeiros reais, pôs-me a trabalhar com blockchain e fez-me descobrir a minha paixão por finanças pessoais. Olhando para trás, foi o projeto que me trouxe até onde estou hoje.',
   'fold.p3': 'Os meus primeiros empregos foram a escrever código frontend na {{kianda-stream}} e a liderar a equipa de frontend na {{digital-factory}}. Hoje trabalho remotamente a partir de Portugal.',
