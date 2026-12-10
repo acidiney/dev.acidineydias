@@ -64,6 +64,8 @@ const jsonLd = {
       )}
     </header>
 
+    <img class="cover" src={image.src} srcset={image.srcset} sizes="(min-width: 65rem) 42rem, 92vw" width={image.width} height={image.height} alt="" loading="eager" fetchpriority="high" decoding="async" />
+
     <hr class="rule" />
 
     <div class="prose">
@@ -99,6 +101,7 @@ const jsonLd = {
   .article-meta { margin-bottom: var(--s-md); }
   .translation { margin-top: var(--s-md); }
   .translation a { color: var(--accent); }
+  .cover { display: block; width: 100%; height: auto; margin-bottom: var(--s-xl); border: 1px solid var(--line); border-radius: var(--r-lg); }
   .article-footer { display: flex; flex-direction: column; gap: var(--s-md); margin-top: var(--s-2xl); }
   .article-footer > :global(.comments) { margin-top: var(--s-xl); }
 </style>

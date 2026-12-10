@@ -36,6 +36,9 @@ for (const language of ['pt', 'en']) {
     for (const path of paths) {
       await page.goto(path);
       await expect(page.getByTestId('blog-post')).toBeVisible();
+      const cover = page.locator('.article-header + .cover');
+      await expect(cover).toBeVisible();
+      await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0), { message: path }).toBe(true);
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       await expect(page.getByTestId('newsletter')).toHaveCount(0);
       await expect(page.getByTestId('disqus-thread')).toBeAttached();
