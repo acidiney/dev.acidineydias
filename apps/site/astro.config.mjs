@@ -8,7 +8,7 @@ const unpublishedProjectPaths = projects
 
 const belongsInSitemap = (page) => {
   const { pathname } = new URL(page);
-  return pathname !== '/' && !unpublishedProjectPaths.includes(pathname);
+  return pathname !== '/' && !/^\/(en|pt)\/404\/$/.test(pathname) && !unpublishedProjectPaths.includes(pathname);
 };
 
 export default defineConfig({

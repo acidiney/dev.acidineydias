@@ -24,3 +24,13 @@
   to = "/en/"
   status = 302
   force = true
+
+[[redirects]]
+  from = "/pt/*"
+  to = "/pt/404/"
+  status = 404
+
+[[redirects]]
+  from = "/en/*"
+  to = "/en/404/"
+  status = 404

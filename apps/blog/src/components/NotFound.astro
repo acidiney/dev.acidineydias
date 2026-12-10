@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
+
+const { lang, path } = Astro.props;
+const translate = t(lang);
+---
+
+<BaseLayout lang={lang} title={`${translate('notFound.title')} — Acidiney Dias`} description={translate('notFound.text')} path={path} noindex>
+  <section class="page-intro">
+    <p class="micro">404</p>
+    <h1 class="page-title">{translate('notFound.title')}</h1>
+    <p class="page-lead">{translate('notFound.text')}</p>
+    <p class="links"><a href={`/${lang}/`}>{translate('notFound.back')} →</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .links { margin-top: var(--s-md); }
+  .links a { color: var(--accent); }
+</style>

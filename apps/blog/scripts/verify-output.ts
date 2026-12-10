@@ -68,7 +68,7 @@ if (!sitemap || !sitemapXml.includes('https://blog.acidineydias.dev/pt/')) fail(
 if (!read('llms.txt').includes('/pt/posts.json')) fail('llms.txt does not point to the article lists');
 
 const htmlFiles = fg.sync('dist/**/*.html');
-const fixedPages = ['index.html', '404.html'].length + languages.length * ['index', 'tags', 'poems'].length;
+const fixedPages = ['index.html', '404.html'].length + languages.length * ['index', 'tags', 'poems', '404'].length;
 const expectedHtmlFiles = fixedPages + posts.length + tagPages;
 if (htmlFiles.length !== expectedHtmlFiles) fail(`expected ${expectedHtmlFiles} HTML files, found ${htmlFiles.length}`);
 

@@ -1,0 +1,12 @@
+---
+import NotFound from '../../components/NotFound.astro';
+import { langs, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+---
+
+<NotFound lang={lang} path={`/${lang}/404/`} />

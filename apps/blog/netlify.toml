@@ -79,3 +79,13 @@
   from = "/tag/:tag/"
   to = "/blog/tags/:tag/"
   status = 301
+
+[[redirects]]
+  from = "/pt/*"
+  to = "/pt/404/"
+  status = 404
+
+[[redirects]]
+  from = "/en/*"
+  to = "/en/404/"
+  status = 404

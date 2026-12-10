@@ -23,6 +23,13 @@ describe('Netlify redirects', () => {
     expect(redirects.filter((rule) => /^\/\d{4}\/\d{2}\/\d{2}\//.test(rule.from))).toEqual([]);
   });
 
+  it('serves the 404 page in the language of the address', () => {
+    expect(redirects.slice(-2)).toEqual([
+      { from: '/pt/*', to: '/pt/404/', status: 404 },
+      { from: '/en/*', to: '/en/404/', status: 404 },
+    ]);
+  });
+
   it('moves old indexes, feeds and tags to their Portuguese homes', () => {
     for (const [from, to] of [
       ['/blog/', '/'],

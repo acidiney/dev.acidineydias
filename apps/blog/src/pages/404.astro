@@ -1,26 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { t } from '../i18n/ui';
-
-const english = t('en');
-const portuguese = t('pt');
+import NotFound from '../components/NotFound.astro';
 ---
 
-<BaseLayout lang="en" title={`${english('notFound.title')} — Acidiney Dias`} description={english('notFound.text')} path="/404/" noindex>
-  <section class="page-intro">
-    <p class="micro">404</p>
-    <h1 class="page-title">{english('notFound.title')}</h1>
-    <p class="page-lead">{english('notFound.text')}</p>
-    <p class="links"><a href="/en/">{english('notFound.back')} →</a></p>
-  </section>
-  <section class="page-intro" lang="pt">
-    <h2 class="page-title">{portuguese('notFound.title')}</h2>
-    <p class="page-lead">{portuguese('notFound.text')}</p>
-    <p class="links"><a href="/pt/">{portuguese('notFound.back')} →</a></p>
-  </section>
-</BaseLayout>
-
-<style>
-  .links { margin-top: var(--s-md); }
-  .links a { color: var(--accent); }
-</style>
+<NotFound lang="en" path="/404/" />
