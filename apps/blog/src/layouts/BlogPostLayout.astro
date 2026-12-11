@@ -92,8 +92,23 @@ const jsonLd = {
 
 <script>
   import mediumZoom from 'medium-zoom';
-  const images = document.querySelectorAll<HTMLImageElement>('[data-testid="blog-post"] .prose img');
-  if (images.length) mediumZoom(images, { margin: 24 });
+  const zoom = mediumZoom({ margin: 24 });
+  zoom.attach('[data-testid="blog-post"] .prose img');
+
+  const revealImages = () => {
+    document.querySelectorAll<HTMLElement>('[data-testid="blog-post"] noscript[data-after-cover]').forEach((held) => {
+      held.insertAdjacentHTML('afterend', held.textContent ?? '');
+      const image = held.nextElementSibling;
+      if (image instanceof HTMLImageElement) zoom.attach(image);
+    });
+  };
+
+  const cover = document.querySelector<HTMLImageElement>('[data-testid="blog-post"] .cover');
+  if (!cover || cover.complete) revealImages();
+  else {
+    cover.addEventListener('load', revealImages, { once: true });
+    cover.addEventListener('error', revealImages, { once: true });
+  }
 </script>
 
 <style>
