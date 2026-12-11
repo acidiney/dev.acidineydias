@@ -17,6 +17,9 @@ interface Props {
 
 const previewImage = { src: '/og/acidiney-dias.jpg', width: 460, height: 460, alt: person.name };
 const openGraphLocales = { en: 'en_GB', pt: 'pt_PT' } as const;
+const pageLinks = { and: [{ href_matches: '/(en|pt)/*' }, { not: { href_matches: '/*.md' } }] };
+const speculationRules = { prerender: [{ where: pageLinks, eagerness: 'moderate' }] };
+const prefetchRules = { prefetch: [{ where: pageLinks, eagerness: 'immediate' }] };
 
 const { lang, title, description, path = '', type = 'website', noindex = false, jsonLd } = Astro.props;
 const site = Astro.site!;
@@ -55,6 +58,17 @@ const otherLanguages = langs.filter((alternate) => alternate !== lang);
     <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
     {!noindex && <link rel="alternate" type="text/markdown" href={`/${lang}/${path}index.md`} />}
     <link rel="describedby" href="/llms.txt" />
+    <script type="speculationrules" set:html={JSON.stringify(speculationRules)} />
+    <script is:inline define:vars={{ prefetchRules }}>
+      addEventListener('load', () => {
+        navigator.serviceWorker?.register('/sw.js');
+        if (navigator.connection?.saveData || !HTMLScriptElement.supports?.('speculationrules')) return;
+        const rules = document.createElement('script');
+        rules.type = 'speculationrules';
+        rules.textContent = JSON.stringify(prefetchRules);
+        document.head.append(rules);
+      }, { once: true });
+    </script>
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <slot name="head" />
   </head>

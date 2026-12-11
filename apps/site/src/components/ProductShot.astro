@@ -2,7 +2,7 @@
 import { Picture } from 'astro:assets';
 import type { Lang } from '../i18n/ui';
 import type { ProjectImage } from '../data/projects';
-import { projectImage, screenFallbackFormat, screenFormats, screenWidths } from '../data/projectImages';
+import { atMostDoubleDensity, phoneWidths, placeholder, projectImage, screenFallbackFormat, screenFormats, screenWidths } from '../data/projectImages';
 
 type Props = {
   screen?: ProjectImage;
@@ -21,6 +21,10 @@ type Props = {
 const { screen, phone, phones, accent, lang, layout, fill = false, decorative = false, priority = false, sizes, transitionName } = Astro.props;
 const altFor = (image: ProjectImage) => (decorative ? '' : image.alt[lang]);
 const loading = priority ? 'eager' : 'lazy';
+const phoneSizes = atMostDoubleDensity('(min-width: 50rem) 8rem, 19vw');
+const screenBackground = screen && (await placeholder(screen.file));
+const phoneBackground = phone && (await placeholder(phone.file));
+const phonesBackgrounds = phones && (await Promise.all(phones.map((phoneScreen) => placeholder(phoneScreen.file))));
 ---
 
 <div
@@ -36,7 +40,8 @@ const loading = priority ? 'eager' : 'lazy';
       formats={[...screenFormats]}
       fallbackFormat={screenFallbackFormat}
       widths={screenWidths}
-      sizes={sizes}
+      sizes={atMostDoubleDensity(sizes)}
+      style={`background: ${screenBackground}`}
       loading={loading}
       fetchpriority={priority ? 'high' : undefined}
     />
@@ -48,8 +53,9 @@ const loading = priority ? 'eager' : 'lazy';
       alt={altFor(phoneScreen)}
       formats={[...screenFormats]}
       fallbackFormat={screenFallbackFormat}
-      widths={[240, 320, 400, 600]}
-      sizes="(min-width: 50rem) 8rem, 19vw"
+      widths={phoneWidths}
+      sizes={phoneSizes}
+      style={`background: ${phonesBackgrounds![index]}`}
       loading={loading}
     />
   ))}
@@ -60,8 +66,9 @@ const loading = priority ? 'eager' : 'lazy';
       alt={altFor(phone)}
       formats={[...screenFormats]}
       fallbackFormat={screenFallbackFormat}
-      widths={[240, 320, 400, 600]}
-      sizes="(min-width: 50rem) 8rem, 19vw"
+      widths={phoneWidths}
+      sizes={phoneSizes}
+      style={`background: ${phoneBackground}`}
       loading={loading}
     />
   )}

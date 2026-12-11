@@ -8,7 +8,7 @@ import { person, social, experience, projects, companies, currentJob, withCompan
 import { featuredTools } from '../../data/tools';
 import { shortDate } from '@acidiney/ui/dates';
 import ProductShot from '../../components/ProductShot.astro';
-import { screenPreload } from '../../data/projectImages';
+import { atMostDoubleDensity, screenPreload } from '../../data/projectImages';
 import { blogOrigin, latestPosts } from '../../data/blog';
 
 export function getStaticPaths() {
@@ -126,7 +126,7 @@ const jsonLd = {
           {otherProjects.map((project) => (
             <a href={`/${lang}/projects/${project.slug}/`} class="tile tile--square" style={`view-transition-name: ${project.slug}`}>
               {project.cover ? (
-                <ProductShot screen={project.cover} accent={project.accent ?? '#888888'} lang={lang} layout="peek" fill decorative sizes="(min-width: 65rem) 21rem, (min-width: 50rem) 41vw, (min-width: 35rem) 64vw, 128vw" />
+                <ProductShot screen={project.cover} accent={project.accent ?? '#888888'} lang={lang} layout="peek" fill decorative sizes="(min-width: 65rem) 21rem, (min-width: 50rem) 41vw, (min-width: 35rem) 64vw, 112vw" />
               ) : (
                 <span class="poster" aria-hidden="true"></span>
               )}
@@ -139,7 +139,7 @@ const jsonLd = {
           {latestPost ? (
             <a href={latestPost.url} class="tile tile--row">
               {latestPost.image ? (
-                <img class="cover" src={latestPost.image.src} srcset={latestPost.image.srcset} sizes="9rem" width={latestPost.image.width} height={latestPost.image.height} alt="" loading="lazy" decoding="async" />
+                <img class="cover" src={latestPost.image.src} srcset={latestPost.image.srcset} sizes={atMostDoubleDensity('(max-width: 40rem) 9rem, 7rem')} width={latestPost.image.width} height={latestPost.image.height} alt="" loading="lazy" decoding="async" />
               ) : (
                 <span class="cover" aria-hidden="true"></span>
               )}
@@ -165,7 +165,7 @@ const jsonLd = {
             <h2 class="sr">{translate('stack.title')}</h2>
             <span class="stack-logos" aria-hidden="true">
               {featuredTools.map((tool) => (
-                <svg class="stack-logo" width="20" height="20" style={`--brand-on-light: ${tool.brandOnLight}; --brand-on-dark: ${tool.brandOnDark}`}><use href={`/icons/tools.svg#${tool.icon}`} /></svg>
+                <svg class="stack-logo" width="20" height="20" style={`--brand-on-light: ${tool.brandOnLight}; --brand-on-dark: ${tool.brandOnDark}`}><use href={`/icons/featured.svg#${tool.icon}`} /></svg>
               ))}
             </span>
             <span class="tile-key mono" aria-hidden="true">S</span>
