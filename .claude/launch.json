@@ -1,0 +1,43 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev:blog",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "run",
+        "dev:blog"
+      ],
+      "port": 4322
+    },
+    {
+      "name": "preview:site",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "apps/site",
+        "exec",
+        "astro",
+        "preview",
+        "--port",
+        "4330"
+      ],
+      "port": 4330
+    },
+    {
+      "name": "preview:blog",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "apps/blog",
+        "exec",
+        "sirv",
+        "dist",
+        "--port",
+        "4331",
+        "--dev"
+      ],
+      "port": 4331
+    }
+  ]
+}
