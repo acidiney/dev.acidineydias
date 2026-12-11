@@ -26,7 +26,7 @@ const toolCount = (group: (typeof toolGroups)[number]) =>
   <Fragment slot="aside">
     <div class="thumb" aria-hidden="true" style="view-transition-name: stack">
       {featuredTools.map((tool) => (
-        <svg class="thumb-logo" width="20" height="20" style={`--brand-on-light: ${tool.brandOnLight}; --brand-on-dark: ${tool.brandOnDark}`}><use href={`/icons/tools.svg#${tool.icon}`} /></svg>
+        <svg class="thumb-logo" width="20" height="20" style={`--brand-on-light: ${tool.brandOnLight}; --brand-on-dark: ${tool.brandOnDark}`}><use href={`/icons/featured.svg#${tool.icon}`} /></svg>
       ))}
     </div>
     <h1 class="title"><span class="mono hint" aria-hidden="true">[S]</span> {translate('stack.title')}</h1>
