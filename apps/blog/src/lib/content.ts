@@ -33,6 +33,7 @@ export const blogImageDimensions: Record<string, readonly [number, number]> = {
   'reflexoes-inss-exodo-juvenil-futuro-risco': [1200, 654],
   'um-pouco-sobre-offline-first-e-granularidade': [1200, 765],
   'refazendo-o-portfolio-outra-vez': [1200, 750],
+  'tornar-o-meu-site-rapido-em-2g-lento': [1200, 750],
 };
 export interface BlogImageVariant { src: string; width: number; }
 export interface BlogImageSource { src: string; width: number; height: number; srcset?: string; variants?: BlogImageVariant[]; }

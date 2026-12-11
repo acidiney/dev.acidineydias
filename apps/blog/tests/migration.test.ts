@@ -26,6 +26,8 @@ const expectedLegacy = new Map([
   ['a-bit-about-offline-first-and-granularity.md', '/2020/09/26/a-bit-about-offline-first-and-granularity/'],
   ['refazendo-o-portfolio-outra-vez.md', '/2026/12/09/refazendo-o-portfolio-outra-vez/'],
   ['rebuilding-my-portfolio-once-again.md', '/2026/12/09/rebuilding-my-portfolio-once-again/'],
+  ['tornar-o-meu-site-rapido-em-2g-lento.md', '/2026/12/11/tornar-o-meu-site-rapido-em-2g-lento/'],
+  ['making-my-site-fast-on-slow-2g.md', '/2026/12/11/making-my-site-fast-on-slow-2g/'],
 ]);
 
 describe('content migration', () => {
