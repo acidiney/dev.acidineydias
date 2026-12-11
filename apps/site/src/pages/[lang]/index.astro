@@ -165,7 +165,7 @@ const jsonLd = {
             <h2 class="sr">{translate('stack.title')}</h2>
             <span class="stack-logos" aria-hidden="true">
               {featuredTools.map((tool) => (
-                <svg class="stack-logo" width="20" height="20" style={`--brand-on-light: ${tool.brandOnLight}; --brand-on-dark: ${tool.brandOnDark}`}><use href={`/icons/featured.svg#${tool.icon}`} /></svg>
+                <svg class="stack-logo" width="20" height="20" style={`--brand-on-light: ${tool.brandOnLight}; --brand-on-dark: ${tool.brandOnDark}`}><use data-href={`/icons/featured.svg#${tool.icon}`} /></svg>
               ))}
             </span>
             <span class="tile-key mono" aria-hidden="true">S</span>
@@ -197,6 +197,17 @@ const jsonLd = {
     </div>
   ))}
 </Base>
+
+<script>
+  const showStackLogos = () => {
+    document.querySelectorAll<SVGUseElement>('.stack-logo use[data-href]').forEach((icon) => {
+      icon.setAttribute('href', icon.dataset.href!);
+    });
+  };
+
+  if (document.readyState === 'complete') showStackLogos();
+  else window.addEventListener('load', showStackLogos, { once: true });
+</script>
 
 <script>
   const eggButton = document.querySelector<HTMLButtonElement>('[data-egg]');

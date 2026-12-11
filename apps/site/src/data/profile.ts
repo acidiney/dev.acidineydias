@@ -36,7 +36,7 @@ export const companies = [
     name: 'Aubay',
     link: { url: 'https://aubay.pt' },
     chip: 'blue',
-    logo: { src: '/logos/aubay.png', invertInDark: false, wide: false, srcDark: null },
+    logo: { src: '/logos/aubay.webp', invertInDark: false, wide: false, srcDark: null },
     about: {
       en: 'IT consulting group with teams across Europe.',
       pt: 'Grupo de consultoria em IT com equipas em vários países da Europa.',

@@ -70,6 +70,7 @@ const phonesBackgrounds = phones && (await Promise.all(phones.map((phoneScreen) 
       sizes={phoneSizes}
       style={`background: ${phoneBackground}`}
       loading={loading}
+      fetchpriority={priority ? 'low' : undefined}
     />
   )}
 </div>
