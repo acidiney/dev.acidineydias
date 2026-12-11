@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import legacyRedirects from './integrations/legacy-redirects.mjs';
+import lazyImages from './integrations/lazy-images.mjs';
 import { sitemapOptions } from './integrations/sitemap-options.mjs';
 
 export default defineConfig({
@@ -29,5 +30,6 @@ export default defineConfig({
   integrations: [
     sitemap(sitemapOptions),
     legacyRedirects(),
+    lazyImages(),
   ],
 });

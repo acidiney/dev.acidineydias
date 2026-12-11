@@ -49,6 +49,12 @@ const otherLanguagePath = alternates[otherLang] ?? `/${otherLang}/`;
 const gaId = import.meta.env.PUBLIC_GA_ID;
 const adsenseClient = import.meta.env.VUE_GOOGLE_ADSENSE;
 const year = new Date().getUTCFullYear();
+const laterScripts = [
+  ...(adsenseClient ? [{ src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`, anonymous: true }] : []),
+  ...(gaId ? [{ src: `https://www.googletagmanager.com/gtag/js?id=${gaId}`, anonymous: false }] : []),
+];
+const pageLinks = { and: [{ href_matches: '/(en|pt)/*' }, { not: { href_matches: '/*.md' } }, { not: { href_matches: '/*.xml' } }] };
+const prefetchRules = { prefetch: [{ where: pageLinks, eagerness: 'immediate' }] };
 ---
 
 <!doctype html>
@@ -88,8 +94,6 @@ const year = new Date().getUTCFullYear();
     <link rel="icon" href="/favicon/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
-    {adsenseClient && <script is:inline async crossorigin="anonymous" src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}></script>}
-    {gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>}
     {gaId && (
       <script is:inline define:vars={{ gaId }}>
         window.dataLayer = window.dataLayer || [];
@@ -98,6 +102,23 @@ const year = new Date().getUTCFullYear();
         gtag('config', gaId);
       </script>
     )}
+    <script is:inline define:vars={{ laterScripts, prefetchRules }}>
+      addEventListener('load', () => {
+        navigator.serviceWorker?.register('/sw.js');
+        laterScripts.forEach(({ src, anonymous }) => {
+          const script = document.createElement('script');
+          script.async = true;
+          if (anonymous) script.crossOrigin = 'anonymous';
+          script.src = src;
+          document.head.append(script);
+        });
+        if (navigator.connection?.saveData || !HTMLScriptElement.supports?.('speculationrules')) return;
+        const rules = document.createElement('script');
+        rules.type = 'speculationrules';
+        rules.textContent = JSON.stringify(prefetchRules);
+        document.head.append(rules);
+      }, { once: true });
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">{translate('skip')}</a>
