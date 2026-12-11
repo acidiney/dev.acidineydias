@@ -60,7 +60,7 @@ On the home page I found three culprits (small, but culprits): the phone screens
 
 So I did the simplest thing: the stack logos now load only after the page, the Aubay one became a 1.5 KB WebP, and the main image started arriving at 11.5 seconds instead of 12.2. It's not much, I know, but on 2G every ms counts.
 
-## The priority that didn't work
+## The priority that didn't work, actually
 
 For the phone screenshot, I went straight for the obvious, or at least what I thought was obvious: mark the image with `fetchpriority="low"`, so the browser would understand the main one was more important. Locally I couldn't confirm anything, because the preview server uses HTTP/1.1 and there the browser downloads everything in parallel, whatever the priority, so I merged it and went to check in production, with HTTP/2.
 
