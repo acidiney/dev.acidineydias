@@ -20,7 +20,7 @@ A pergunta que deves estar a fazer é: porquê?
 
 Ninguém hoje em dia tem uma conexão tão lenta quanto GPRS; e sim, eu sei disso, não moro na idade das pedras.
 
-No meu artigo passado, [Refazendo o meu portfolio, outra vez](/pt/refazendo-o-portfolio-outra-vez/), eu tinha deixado claro que um dos pilares deste novo revamp era, acima de tudo, minimalismo e performance. Fiquei tão cansado de ter tanto bloat em coisas que poderiam ser simples, que decidi refazer e mudar a direção: antes era sobre o que eu era capaz de fazer, e hoje é mais sobre mim. Por ser mais sobre mim, eu quero que este blog e o portfolio sejam os mais performáticos possíveis.
+No meu artigo passado, [Refazendo o meu portfolio, outra vez](/pt/refazendo-o-portfolio-outra-vez/), eu tinha deixado claro que um dos pilares deste novo revamp era, acima de tudo, minimalismo e performance. Fiquei tão cansado de ter tanto bloat em coisas que poderiam ser simples, que decidi refazer e mudar a direção: antes era sobre o que eu era capaz de fazer, e hoje é mais sobre mim. Por ser mais sobre mim, eu quero que este blog e o portfolio sejam o mais performáticos possível.
 
 Deixa-me partilhar um pouco mais da minha linha de pensamento. A primeira vez que de facto usei internet foi por volta de 2009-2010, quando o meu pai comprou um daqueles mini portáteis da Movicel (naquela época era muito forte, e tinha muitos planos fixes). Aquele pc veio com um modem ZTE 3G da Movicel.
 
@@ -100,7 +100,7 @@ Sem o service worker, a cache normal do browser ajuda muito pouco. A página ini
 
 Com o service worker, a segunda vez no portfolio carregou em 0,3 segundos, e no artigo do blog em 0,2, sem a página esperar pela rede. De 10 segundos para menos de meio, na mesma ligação de 100 kbps.
 
-Uma consequência disto, que eu nem estava à procura, é que quem volta ao site mais tarde também ganha: as páginas que já visitou abrem logo, mesmo antes de a rede responder.
+Uma consequência disto, de que eu nem estava à procura, é que quem volta ao site mais tarde também ganha: as páginas que já visitou abrem logo, mesmo antes de a rede responder.
 
 ## O resultado
 
