@@ -22,7 +22,7 @@ Nobody these days has a connection as slow as GPRS; and yes, I know that, I don'
 
 In my last post, [Rebuilding my portfolio, once again](/en/rebuilding-my-portfolio-once-again/), I made it clear that one of the pillars of this new revamp was, above all, minimalism and performance. I got so tired of having so much bloat in things that could be simple, that I decided to rebuild it and change direction: before, it was about what I was able to do, and today it's more about me. And because it's more about me, I want this blog and the portfolio to be as fast as they can possibly be.
 
-Let me share a bit more of my line of thought. The first time I really used the internet was around 2009-2010, when my dad bought one of those mini laptops from Movicel (back then Movicel was really strong, and had a lot of cool plans). That pc came with a ZTE 3G modem from Movicel.
+Let me share a bit more of my line of thought. The first time I really used the internet was around 2009-2010, when my dad bought one of those mini laptops from Movicel (back then Movicel was really strong, and had a lot of cool offers). That pc came with a ZTE 3G modem from Movicel.
 
 If I remember well, 3G was new back then because of speeds of up to 2 Mbps (good old times), but since I didn't live in the centre of Luanda, I ended up with really low speeds. I think we only really got something close to 1 Mbps when we were in Vila de Viana.
 
