@@ -59,7 +59,7 @@ const phonesBackgrounds = phones && (await Promise.all(phones.map((phoneScreen) 
       loading={loading}
     />
   ))}
-  {phone && layout === 'hero' && (
+  {phone && layout === 'hero' && !priority && (
     <Picture
       class="product-phone"
       src={projectImage(phone.file)}
@@ -70,10 +70,37 @@ const phonesBackgrounds = phones && (await Promise.all(phones.map((phoneScreen) 
       sizes={phoneSizes}
       style={`background: ${phoneBackground}`}
       loading={loading}
-      fetchpriority={priority ? 'low' : undefined}
     />
   )}
+  {phone && layout === 'hero' && priority && (
+    <noscript data-after-screen>
+      <Picture
+        class="product-phone"
+        src={projectImage(phone.file)}
+        alt={altFor(phone)}
+        formats={[...screenFormats]}
+        fallbackFormat={screenFallbackFormat}
+        widths={phoneWidths}
+        sizes={phoneSizes}
+        style={`background: ${phoneBackground}`}
+        loading="eager"
+      />
+    </noscript>
+  )}
 </div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('noscript[data-after-screen]').forEach((later) => {
+    const screen = later.parentElement?.querySelector<HTMLImageElement>('.product-screen');
+    const reveal = () => later.insertAdjacentHTML('afterend', later.textContent ?? '');
+    if (!screen || screen.complete) {
+      reveal();
+      return;
+    }
+    screen.addEventListener('load', reveal, { once: true });
+    screen.addEventListener('error', reveal, { once: true });
+  });
+</script>
 
 <style>
   .product {
