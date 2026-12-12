@@ -1,0 +1,118 @@
+---
+import Doodle from '@acidiney/ui/Doodle.astro';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const translate = t(Astro.props.lang);
+---
+
+<Doodle label={translate('egg.pen')} animation="script">
+  <g transform="translate(-57 -2)" pointer-events="none">
+    <!-- Each path is one uninterrupted stroke, in handwriting order. -->
+    <g class="signature" fill="none" stroke="var(--fg)" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+      <path pathLength="1" d="M0 23C6 25 14 5 24 2C23 6 14 24 21 21" />
+      <path pathLength="1" d="M7 16Q16 13 25 13" />
+      <path pathLength="1" d="M21 21Q25 18 29 14Q34 10 32 15C34 9 23 18 27 21Q30 23 38 13C37 16 31 25 41 19" />
+      <path pathLength="1" d="M39 10l1-1" />
+      <path pathLength="1" d="M41 19Q46 11 49 14C46 10 37 24 43 21C49 19 59 1 55 3Q53 4 48 17C45 25 53 19 57 13C55 18 51 24 59 20" />
+      <path pathLength="1" d="M58 10l1-1" />
+      <path pathLength="1" d="M59 20L65 13Q64 16 61 21Q76 5 70 17Q66 25 76 18C86 11 76 11 74 18Q72 26 85 14Q77 29 92 14C87 27 81 33 77 30C75 27 87 22 98 18" />
+      <path pathLength="1" d="M107 20Q115 3 118 6Q118 9 105 10C117-2 141 1 122 16C112 25 97 21 107 19Q121 19 131 13C126 19 123 26 133 18" />
+      <path pathLength="1" d="M133 9l1-1" />
+      <path pathLength="1" d="M133 18C139 8 147 13 136 20Q128 25 134 16Q138 11 142 14Q133 30 151 12C149 15 155 18 149 21Q146 22 145 20Q155 21 162 16" />
+    </g>
+    <!-- The nib is the pen's local origin. -->
+    <g class="pen" transform="translate(65 24)">
+      <path d="M1-2l5-3 9-12-3-2-9 12ZM0 0l1-2 1 1Z" />
+      <path d="M8-17l3-4 5 3" fill="none" stroke="currentColor" stroke-linecap="round" />
+      <path d="M4-8l3 2" stroke="var(--bg)" />
+    </g>
+  </g>
+</Doodle>
+
+<script>
+  const ink = document.querySelector<SVGGElement>('.signature')!;
+  const button = ink.closest('button')!;
+  const pen = button.querySelector<SVGGElement>('.pen')!;
+  const strokes = [...ink.querySelectorAll('path')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function run(duration: number, paint: (progress: number) => void) {
+    return new Promise<void>((resolve) => {
+      const start = performance.now();
+      function tick(now: number) {
+        const progress = Math.min(1, Math.max(0, (now - start) / duration));
+        paint(progress);
+        if (progress === 1) resolve();
+        else requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function placePen(x: number, y: number, tilt = 1) {
+    pen.setAttribute('transform', `translate(${x} ${y}) rotate(${28 * tilt}) scale(${1 - .2 * tilt})`);
+  }
+
+  async function write() {
+    let previous = { x: 65, y: 24 };
+    for (const stroke of strokes) {
+      const start = stroke.getPointAtLength(0);
+      const length = stroke.getTotalLength();
+      const dx = start.x - previous.x;
+      const dy = start.y - previous.y;
+      // Lift between strokes without leaving a line behind.
+      await run(65 + Math.hypot(dx, dy) * 3, (t) => {
+        const p = t * t * (3 - 2 * t);
+        const x = previous.x + dx * p;
+        const y = previous.y + dy * p - 4 * Math.sin(Math.PI * p);
+        placePen(x, y, stroke === strokes[0] ? p : 1);
+      });
+
+      // The visible ink and the nib use the exact same distance on the same path.
+      await run(40 + length * 3.8, (t) => {
+        const p = t - .08 * Math.sin(2 * Math.PI * t);
+        const point = stroke.getPointAtLength(p * length);
+        placePen(point.x, point.y);
+        stroke.style.strokeDashoffset = String(1 - p);
+      });
+      previous = stroke.getPointAtLength(length);
+    }
+    await run(180, (t) => {
+      placePen(previous.x + 5 * t, previous.y - 6 * t);
+      pen.style.opacity = String(1 - t);
+    });
+  }
+
+  button.addEventListener('click', async () => {
+    if (button.hasAttribute('data-playing')) return;
+    pen.getAnimations().forEach((animation) => animation.cancel());
+    button.setAttribute('data-playing', '');
+    try {
+      if (reduced.matches) {
+        for (const stroke of strokes) stroke.style.strokeDashoffset = '0';
+      } else {
+        await write();
+      }
+      pen.style.opacity = '0';
+      await new Promise((resolve) => setTimeout(resolve, 1400));
+      if (!reduced.matches) await ink.animate({ opacity: [1, 0] }, 250).finished;
+    } finally {
+      button.removeAttribute('data-playing');
+      for (const stroke of strokes) stroke.style.removeProperty('stroke-dashoffset');
+      pen.setAttribute('transform', 'translate(65 24)');
+      pen.style.removeProperty('opacity');
+      if (!reduced.matches) pen.animate({ opacity: [0, 1] }, 150);
+    }
+  });
+</script>
+
+<style>
+  :global(button:focus-visible[data-playing]):has(.signature) { width: min(100%, 208px); }
+  .signature { visibility: hidden; }
+  :global([data-playing]) .signature { visibility: visible; }
+  .signature path { stroke-dasharray: 1 2; stroke-dashoffset: 1; }
+</style>

@@ -1,0 +1,51 @@
+---
+interface Props {
+  label: string;
+  animation?: 'css' | 'script';
+}
+---
+
+<!-- Center the button in the gap between sections without pushing content down. -->
+<div class="doodle">
+  <button type="button" aria-label={Astro.props.label} data-doodle={Astro.props.animation ?? 'css'}>
+    <svg width="48" height="28" viewBox="0 0 48 28" fill="currentColor" aria-hidden="true">
+      <slot />
+    </svg>
+  </button>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-doodle="css"]')) {
+    button.addEventListener('click', async () => {
+      if (button.hasAttribute('data-playing') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      button.setAttribute('data-playing', '');
+      const animations = button.getAnimations({ subtree: true });
+      await Promise.allSettled(animations.map((animation) => animation.finished));
+      button.removeAttribute('data-playing');
+    });
+  }
+</script>
+
+<style>
+  .doodle { position: relative; height: 0; }
+  svg { overflow: visible; }
+  button {
+    position: absolute;
+    inset-inline: 0;
+    margin-inline: auto;
+    width: 48px;
+    height: var(--s-2xl);
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    opacity: .72;
+    cursor: pointer;
+  }
+  button:focus-visible, button:active { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    button:hover { opacity: 1; }
+  }
+</style>

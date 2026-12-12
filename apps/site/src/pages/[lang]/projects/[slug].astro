@@ -1,5 +1,6 @@
 ---
 import SectionPage from '../../../layouts/SectionPage.astro';
+import Doodle from '@acidiney/ui/Doodle.astro';
 import ProductShot from '../../../components/ProductShot.astro';
 import { screenPreload } from '../../../data/projectImages';
 import { langs, t, type Lang } from '../../../i18n/ui';
@@ -109,6 +110,19 @@ const jsonLd = {
     <div class="s-body">{now.map((paragraph) => <p>{paragraph}</p>)}</div>
   </section>
 
+  <Doodle label={translate('egg.hammer')}>
+    <path d="M3 24h41M6 26h8m20 0h5" stroke="currentColor" opacity=".45" />
+    <path d="M8 23h10l4-7h-5l-3 4H8zM15 17l-2-8q2-4 5-1l4 9Z" />
+    <circle cx="16" cy="5" r="3" />
+    <path d="M12 5q0-5 7-3l3 2Z" />
+    <path d="M17 10l5 4 5-3m-7 6 5 5h3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none" />
+    <g class="hammer" stroke="currentColor" stroke-linecap="round">
+      <path d="M26 13l4-10" stroke-width="1.8" />
+      <path d="M27 2l6 2" stroke-width="3" />
+    </g>
+    <path class="nail" d="M32 17h4m-2 0v5" stroke="currentColor" stroke-width="1.4" />
+    <path class="chips" d="M39 11l1-3m2 6 3-2m-3 5h3" stroke="currentColor" stroke-linecap="round" />
+  </Doodle>
   <nav aria-label={translate('project.next')}>
     <a class="next" href={`/${lang}/projects/${nextProject.slug}/`}>
       <span>
@@ -146,7 +160,27 @@ const jsonLd = {
   .pitch { color: var(--fg); }
   .intro { padding-bottom: var(--s-2xl); border-bottom: 1px solid var(--line); }
   .block { padding: var(--s-2xl) 0; border-bottom: 1px solid var(--line); }
-  .block--last { border-bottom: 0; }
+  .block--last { border-bottom: 0; padding-bottom: 0; }
+  .block--last + :global(.doodle) { height: var(--s-2xl); }
+  .hammer { transform-origin: 27px 11px; }
+  .chips { opacity: 0; }
+  :global([data-playing]) .hammer { animation: hammer 720ms ease-in-out; }
+  :global([data-playing]) .nail { animation: sink 720ms ease-out; }
+  :global([data-playing]) .chips { animation: impact 720ms ease-out; }
+  @keyframes hammer {
+    23% { transform: rotate(-24deg); }
+    46% { transform: rotate(91deg); }
+    65% { transform: rotate(44deg); }
+  }
+  @keyframes sink {
+    43%, 100% { transform: none; }
+    49%, 76% { transform: translateY(2px); }
+  }
+  @keyframes impact {
+    44% { opacity: 0; }
+    49% { opacity: 1; transform: none; }
+    78% { opacity: 0; transform: translate(2px, -3px); }
+  }
 
   .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-lg) var(--gutter); margin-top: var(--s-lg); }
   .shot { aspect-ratio: 4 / 3; border-radius: var(--r-md); background: var(--tile); border: 1px solid var(--line); }

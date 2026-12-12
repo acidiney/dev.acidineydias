@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
+import Signature from '../components/Signature.astro';
 import BlogToc from '../components/BlogToc.astro';
 import Newsletter from '../components/Newsletter.astro';
 import DisqusThread from '../components/DisqusThread.astro';
@@ -72,6 +73,7 @@ const jsonLd = {
       <slot />
     </div>
 
+    <Signature lang={lang} />
     <footer class="article-footer">
       {post.data.tags.length > 0 && (
         <ul class="pills" aria-label={translate('article.tags')}>

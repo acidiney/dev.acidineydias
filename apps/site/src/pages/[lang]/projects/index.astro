@@ -33,13 +33,13 @@ const collageImages = collageProjects.map((project, index) => ({
 >
   {posterPreload && <link slot="head" rel="preload" as="image" href={posterPreload.href} imagesrcset={posterPreload.srcset} imagesizes={posterPreload.sizes} type={posterPreload.type} fetchpriority="high" />}
   <Fragment slot="aside">
-    <div class="thumb" aria-hidden="true" style="view-transition-name: projects">
+    <button class="thumb" type="button" aria-label={translate('egg.shuffle')} style="view-transition-name: projects">
       {collageImages.map((image) => (
         <span class="thumb-cover" style={`--cover-accent: ${image.accent ?? 'var(--mark)'}`}>
           <Image src={projectImage(image.file)} alt="" widths={[192, 384]} sizes="6rem" loading="eager" />
         </span>
       ))}
-    </div>
+    </button>
     <h1 class="title"><span class="mono hint" aria-hidden="true">[P]</span> {translate('projects.title')}</h1>
     <p>{translate('projects.description')}</p>
   </Fragment>
@@ -70,8 +70,31 @@ const collageImages = collageProjects.map((project, index) => ({
   </ul>
 </SectionPage>
 
+<script>
+  const collage = document.querySelector<HTMLButtonElement>('.thumb')!;
+  collage.addEventListener('click', () => {
+    const covers = [...collage.children];
+    if (covers.length < 2 || collage.getAnimations({ subtree: true }).length) return;
+    const before = covers.map((cover) => cover.getBoundingClientRect());
+    collage.append(covers[0]);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Keep each cover in its previous slot for the first frame of the shuffle.
+    covers.forEach((cover, index) => {
+      const from = before[index];
+      const to = cover.getBoundingClientRect();
+      const move = `translate(${from.left - to.left}px, ${from.top - to.top}px)`;
+      cover.animate(
+        { transform: [`${move} scaleY(${from.height / to.height})`, 'none'] },
+        { duration: 350, easing: 'cubic-bezier(.23, 1, .32, 1)' },
+      );
+    });
+  });
+</script>
+
 <style>
   .thumb {
+    cursor: pointer;
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
@@ -86,6 +109,7 @@ const collageImages = collageProjects.map((project, index) => ({
     border: 1px solid var(--line);
   }
   .thumb-cover {
+    transform-origin: top left;
     position: relative;
     overflow: hidden;
     border-radius: calc(var(--r-lg) - 3px);
