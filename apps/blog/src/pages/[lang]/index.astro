@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Doodle from '@acidiney/ui/Doodle.astro';
 import PostList from '../../components/PostList.astro';
 import { postsIn } from '../../lib/collections';
 import { langs, other, t, type Lang } from '../../i18n/ui';
@@ -37,9 +38,30 @@ const jsonLd = {
     </p>
   )}
 
+  <Doodle label={translate('egg.books')}>
+    <path d="M3 23h42" stroke="currentColor" stroke-linecap="round" />
+    <path d="M8 6h5v16H8zM14 9h4v13h-4zM19 4h5v18h-5z" />
+    <path d="M9 9h3m-3 10h3m8-12h3m-3 2h3m-3 10h3" stroke="var(--bg)" />
+    <g class="book">
+      <path d="M25 7h5v15h-5z" />
+      <path d="M26 10h3m-3 9h3" stroke="var(--bg)" />
+    </g>
+    <g class="book last">
+      <path d="M31 5h5v17h-5z" />
+      <path d="M32 8h3m-3 2h3m-3 9h3" stroke="var(--bg)" />
+    </g>
+  </Doodle>
 </BaseLayout>
 
 <style>
   .empty { color: var(--muted); }
   .empty a { color: var(--accent); }
+  .book { transform: rotate(10deg); transform-origin: 25px 22px; }
+  .last { transform: rotate(22deg); transform-origin: 31px 22px; }
+  :global([data-playing]) .book { animation: straighten 850ms ease-in-out; }
+  :global([data-playing]) .last { animation-delay: 80ms; }
+  @keyframes straighten {
+    30%, 57% { transform: rotate(0deg); }
+    78% { transform: rotate(12deg); }
+  }
 </style>

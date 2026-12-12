@@ -48,17 +48,26 @@ const jsonLd = {
     <div class="c-read">
       <header class="top">
         <span class="egg">
-          <button type="button" class="egg-button" aria-label={translate('egg.label')} data-egg={JSON.stringify((['egg.1', 'egg.2', 'egg.3', 'egg.4', 'egg.5'] as const).map((key) => translate(key)))}>
+          <button type="button" class="egg-button" aria-label={translate('egg.label')}>
             <Image src={avatar} alt={person.name} width={60} height={60} densities={[1, 2]} class="avatar" loading="eager" fetchpriority="high" />
+            <svg class="postmark" width="73" height="38" viewBox="0 0 73 38" stroke="currentColor" fill="none" aria-hidden="true">
+              <circle cx="19" cy="19" r="18" />
+              <circle cx="19" cy="19" r="15" />
+              <path d="M37 14q7-4 15 0t17 0m-32 5q7-4 15 0t17 0m-32 5q7-4 15 0t17 0M9 19h20" />
+              <g stroke="none" fill="currentColor" text-anchor="middle" font-family="monospace" font-size="7">
+                <text x="19" y="16">LUANDA</text>
+                <text x="19" y="27">AO</text>
+              </g>
+            </svg>
           </button>
-          <span class="egg-bubble" role="status" aria-live="polite"></span>
+          <span class="clue" role="status" data-clue={translate('egg.clue')}></span>
         </span>
         <ThemeSwitch labels={themeLabels(lang)} />
       </header>
 
       <main id="main">
         <h1 class="hello">
-          <span>{translate('home.hello')}</span><br />
+          <span>{translate('home.hello')} <button type="button" class="name">{person.name}</button></span><br />
           <span class="role">{translate('home.role')}</span>
         </h1>
 
@@ -181,6 +190,22 @@ const jsonLd = {
           {social.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
           <li><a href={`/${other(lang)}/`} lang={other(lang)} hreflang={other(lang)} class="lang">{other(lang).toUpperCase()}</a></li>
         </ul>
+        <button type="button" class="paddle" aria-label={translate('egg.paddle')}>
+          <svg width="50" height="24" viewBox="-11 -2 50 24" fill="currentColor" aria-hidden="true">
+            <path opacity=".55" d="M-10 17h15v1h-15zm9 3H9v1H-1zm30-1h8v1h-8z" />
+            <g class="canoe">
+              <path d="M3 11q16 5 34 0l-4 4q-1 2-5 2H13q-4 0-6-2ZM15 13l1-6q1-3 4 0l1 6Z" />
+              <path d="M8 14q13 2 24 0" fill="none" stroke="var(--bg)" stroke-width=".7" />
+              <circle cx="18" cy="3" r="2.65" />
+              <path d="M18 7l4 3 2-2" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" />
+              <g class="oar" stroke-linecap="round">
+                <path d="M22 6l6 12" stroke="var(--bg)" stroke-width="2.7" />
+                <path d="M22 6l6 12" stroke="currentColor" stroke-width="1.25" />
+                <path d="M27 16l1.5 3" stroke="currentColor" stroke-width="2.8" />
+              </g>
+            </g>
+          </svg>
+        </button>
       </footer>
     </div>
   </div>
@@ -210,25 +235,34 @@ const jsonLd = {
 </script>
 
 <script>
-  const eggButton = document.querySelector<HTMLButtonElement>('[data-egg]');
-  const eggBubble = document.querySelector<HTMLElement>('.egg-bubble');
-  const eggLines: string[] = JSON.parse(eggButton?.dataset.egg ?? '[]');
-  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let eggClicks = 0;
-  let eggTimer = 0;
+  const portrait = document.querySelector<HTMLButtonElement>('.egg-button')!;
+  const clue = document.querySelector<HTMLElement>('.clue')!;
+  let timer: number;
 
-  eggButton?.addEventListener('click', () => {
-    if (!eggBubble || eggLines.length === 0) return;
-    eggBubble.textContent = eggLines[Math.min(eggClicks, eggLines.length - 1)];
-    eggClicks += 1;
-    eggBubble.classList.add('is-open');
-    window.clearTimeout(eggTimer);
-    eggTimer = window.setTimeout(() => eggBubble.classList.remove('is-open'), 2400);
-    if (calm()) return;
-    eggButton.getAnimations().forEach((animation) => animation.cancel());
-    eggButton.animate(
-      [{ rotate: '0deg' }, { rotate: '-8deg' }, { rotate: '6deg' }, { rotate: '-3deg' }, { rotate: '0deg' }],
-      { duration: 500, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+  function showStamp() {
+    portrait.classList.add('stamped');
+    clue.textContent = clue.dataset.clue!;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      portrait.classList.remove('stamped');
+      clue.textContent = '';
+    }, 5000);
+  }
+
+  portrait.addEventListener('click', showStamp);
+  document.querySelector('.name')!.addEventListener('click', showStamp);
+
+  const paddle = document.querySelector<HTMLButtonElement>('.paddle')!;
+  const canoe = paddle.querySelector('.canoe')!;
+  paddle.addEventListener('click', () => {
+    if (canoe.getAnimations().length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    canoe.animate(
+      { transform: ['none', 'translate(3px, -1px)', 'translateX(4px)', 'none'] },
+      { duration: 1150, easing: 'ease-in-out' },
+    );
+    paddle.querySelector('.oar')!.animate(
+      { transform: ['none', 'rotate(58deg)', 'translateY(-2px) rotate(25deg)', 'none'] },
+      { duration: 760, easing: 'ease-in-out' },
     );
   });
 </script>
@@ -299,37 +333,54 @@ const jsonLd = {
 <style>
   .top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-base); margin-bottom: var(--s-xl); }
   .avatar { width: 3.75rem; height: 3.75rem; border-radius: var(--r-lg); border: 1px solid var(--line); object-fit: cover; }
-  .egg { position: relative; display: inline-flex; }
-  .egg-button {
-    display: block;
-    padding: 0;
-    border: 0;
-    border-radius: var(--r-lg);
-    background: none;
-    cursor: pointer;
-    transition: transform var(--d1) var(--ease-out);
-  }
-  .egg-button:active { transform: scale(0.94); }
+  .egg { display: flex; align-items: center; gap: var(--s-lg); }
+  .name, .egg-button, .paddle { padding: 0; border: 0; background: none; cursor: pointer; }
+  .egg-button { position: relative; flex: none; isolation: isolate; border-radius: var(--r-lg); }
   .egg-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .egg-bubble {
+  .stamped { transform: rotate(-7deg); border-radius: 0; filter: drop-shadow(0 1px 2px #0002); }
+  .stamped::before {
+    content: '';
     position: absolute;
-    left: calc(100% + var(--s-sm));
-    bottom: 60%;
-    padding: var(--s-xs) var(--s-md);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md) var(--r-md) var(--r-md) var(--r-sm);
-    background: var(--bg);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
-    color: var(--fg);
-    font-size: var(--fs-small);
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transform: scale(0.92);
-    transform-origin: 0 100%;
-    transition: opacity var(--d2) var(--ease-out), transform var(--d2) var(--ease-out);
+    inset: -6px;
+    z-index: -1;
+    background: #fffdf6;
+    mask:
+      radial-gradient(circle at 50% 0, transparent 1.65px, #000 1.9px) top / 6px 51% repeat-x,
+      radial-gradient(circle at 50% 100%, transparent 1.65px, #000 1.9px) bottom / 6px 51% repeat-x;
   }
-  .egg-bubble.is-open { opacity: 1; transform: none; }
+  .stamped .avatar { border-radius: 0; }
+  .postmark {
+    display: none;
+    position: absolute;
+    left: -18px;
+    top: -16px;
+    color: var(--accent);
+    pointer-events: none;
+    transform: rotate(-12deg);
+    filter: drop-shadow(0 0 .45px var(--bg));
+  }
+  .stamped .postmark { display: block; }
+  .clue { max-width: 17rem; font-size: var(--fs-small); line-height: var(--lh-compact); }
+  @media (max-width: 23rem) {
+    .egg { gap: var(--s-base); }
+    .clue { font-size: var(--fs-micro); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .stamped { animation: tilt var(--d3) var(--ease-out); }
+    .stamped .postmark { animation: stamp var(--d2) var(--ease-out) var(--d1) backwards; }
+    .stamped + .clue { animation: reveal-clue var(--d2) var(--ease-out) var(--d3) backwards; }
+  }
+  @keyframes tilt {
+    from { transform: none; }
+    60% { transform: rotate(-10deg) translateY(-4px); }
+  }
+  @keyframes stamp {
+    from { transform: rotate(-20deg) scale(1.7); opacity: 0; }
+    70% { transform: rotate(-12deg) scale(.92); }
+  }
+  @keyframes reveal-clue {
+    from { transform: translateX(-6px); opacity: 0; }
+  }
 
   .hello { margin-bottom: var(--s-lg); font-size: var(--fs-body); font-weight: 400; line-height: var(--lh-body); color: var(--fg); }
   .role { color: var(--muted); }
@@ -433,7 +484,25 @@ const jsonLd = {
     .tile--stack { padding: var(--s-lg) var(--s-md); }
     .stack-logos { grid-template-columns: repeat(9, 1.5rem); gap: var(--s-sm); }
   }
-  .foot { margin-top: var(--s-xl); }
+  .foot { position: relative; margin-top: var(--s-xl); }
+  .paddle {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    place-items: center;
+    height: 44px;
+    color: var(--muted);
+    opacity: .72;
+  }
+  .paddle svg { overflow: visible; }
+  .oar { transform-origin: 23px 9px; }
+  @media (hover: hover) and (pointer: fine) {
+    .paddle:hover { opacity: 1; }
+    .name:hover { text-decoration: underline; text-underline-offset: 3px; }
+  }
+  .paddle:focus-visible, .paddle:active { opacity: 1; }
   .foot ul { display: flex; flex-wrap: wrap; gap: var(--s-xs) var(--s-lg); font-size: var(--fs-small); color: var(--fg); }
   .foot a:hover { opacity: 0.8; }
   .lang { color: var(--muted); }
@@ -476,7 +545,6 @@ const jsonLd = {
     .card { transform: none; transition: opacity var(--d1) var(--ease-out); }
     .tile, .tile:hover { transform: none; }
     .tile:active { transform: none; }
-    .egg-button:active, .egg-bubble { transform: none; }
     .fold::details-content,
     .fold[open]::details-content { transition: opacity var(--d2) var(--ease-out), content-visibility var(--d2) allow-discrete; }
   }

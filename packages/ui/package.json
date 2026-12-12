@@ -9,6 +9,7 @@
   "exports": {
     "./tokens.css": "./src/tokens.css",
     "./base.css": "./src/base.css",
+    "./Doodle.astro": "./src/Doodle.astro",
     "./ThemeHead.astro": "./src/ThemeHead.astro",
     "./ThemeSwitch.astro": "./src/ThemeSwitch.astro",
     "./theme": "./src/theme.ts",

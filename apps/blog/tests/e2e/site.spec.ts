@@ -59,6 +59,36 @@ test('articles show a localized reading time', async ({ page }) => {
   await expect(page.locator('.article-meta')).toContainText('min read');
 });
 
+test('the signature pen visits every stroke, including the dots', async ({ page }) => {
+  await page.goto(englishArticle);
+  const button = page.getByRole('button', { name: 'Sign Acidiney Dias' });
+  await button.scrollIntoViewIfNeeded();
+  const result = await button.evaluate(async (button) => {
+    if (!(button instanceof HTMLButtonElement)) throw new Error('Expected the signature button');
+    const ink = button.querySelector<SVGGElement>('.signature')!;
+    const pen = button.querySelector<SVGGElement>('.pen')!;
+    const paths = [...ink.querySelectorAll('path')];
+    const remaining = paths.map(() => 1);
+    let maxError = 0;
+    button.click();
+    while (button.hasAttribute('data-playing')) {
+      await new Promise(requestAnimationFrame);
+      if (!button.hasAttribute('data-playing')) break;
+      paths.forEach((path, i) => {
+        const offset = parseFloat(getComputedStyle(path).strokeDashoffset);
+        if (offset >= remaining[i]) return;
+        const end = path.getPointAtLength((1 - offset) * path.getTotalLength());
+        const nib = ink.getScreenCTM()!.inverse().multiply(pen.getScreenCTM()!);
+        maxError = Math.max(maxError, Math.hypot(nib.e - end.x, nib.f - end.y));
+        remaining[i] = offset;
+      });
+    }
+    return { maxError, complete: remaining.length > 0 && remaining.every((value) => value === 0) };
+  });
+  expect(result.complete).toBe(true);
+  expect(result.maxError).toBeLessThan(0.5);
+});
+
 test('translated articles link to each other and declare alternates', async ({ page }) => {
   await page.goto(englishArticle);
   await expect(page.locator('link[rel="alternate"][hreflang="pt"]')).toHaveAttribute('href', /\/pt\/nunca-mais-terei-25-anos-de-idade\/$/);
